@@ -2850,6 +2850,33 @@ CONFIG.web = true;
       }
       function selEnd() { if (drag && sel && (sel[2] - sel[0] < 16 || sel[3] - sel[1] < 16)) setSel(null); drag = null; } // a tap clears the box
       function eraseAt(q) { var hit = false; sc.strokes = sc.strokes.filter(function (s) { var near = s.pts.some(function (p) { return Math.abs(p[0] - q[0]) < 14 && Math.abs(p[1] - q[1]) < 14; }); if (near) hit = true; return !near; }); return hit; }
+      // scribbling over writing erases it, like Scribble on the iPad (same test as the Scratch Pad's scratchOut in padapp.js):
+      // a tight back-and-forth stroke deletes the strokes that sit mostly inside it. Over empty space it stays as ink.
+      function scratchOut(pts) {
+        if (pts.length < 12) return false;
+        var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, len = 0;
+        pts.forEach(function (p, i) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); if (i) len += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]); });
+        var w = x1 - x0, h = y1 - y0;
+        if (w + h < 12 || len < 3 * (w + h)) return false;
+        function turns(k, span) {
+          var n = 0, dir = 0, ext = pts[0][k], min = Math.max(4, span / 4);
+          pts.forEach(function (p) {
+            var v = p[k];
+            if (!dir) { if (Math.abs(v - ext) > min) { dir = v > ext ? 1 : -1; ext = v; } }
+            else if ((v - ext) * dir > 0) ext = v;
+            else if ((ext - v) * dir > min) { n++; dir = -dir; ext = v; }
+          });
+          return n;
+        }
+        if (Math.max(turns(0, w), turns(1, h)) < 4) return false;
+        var m = 4, hit = false;
+        sc.strokes = sc.strokes.filter(function (st) {
+          var inside = st.pts.filter(function (p) { return p[0] > x0 - m && p[0] < x1 + m && p[1] > y0 - m && p[1] < y1 + m; }).length;
+          if (inside >= st.pts.length / 2) { hit = true; return false; }
+          return true;
+        });
+        return hit;
+      }
       cv.addEventListener("pointerdown", function (e) {
         if (e.pointerType === "touch" && !finger && tool !== "select") return; // palm rests and scrolling fingers don't draw
         e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} el.classList.add("drawing");
@@ -2873,7 +2900,7 @@ CONFIG.web = true;
         if (!el.classList.contains("drawing")) return;
         el.classList.remove("drawing");
         if (tool === "select") { selEnd(); draw(); if (CLOUD.pendingRender) { CLOUD.pendingRender = false; setTimeout(render, 30); } return; }
-        if (cur && cur.pts.length) sc.strokes.push(cur);
+        if (cur && cur.pts.length && !scratchOut(cur.pts)) sc.strokes.push(cur);
         cur = null; draw(); saveScratch(pid); mark();
         if (CLOUD.pendingRender) { CLOUD.pendingRender = false; setTimeout(render, 30); }
       }
@@ -4358,10 +4385,10 @@ CONFIG.web = true;
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 // Web build only: notice when a newer version has been published while the app is open (Home Screen
-// apps stay open for days), and offer a Reload button. build.py swaps b9bd8d3e2b6f for the build's hash
+// apps stay open for days), and offer a Reload button. build.py swaps 1705537e0ed1 for the build's hash
 // and writes the same hash to version.json. Progress saves as you go, so reloading loses nothing.
 (function () {
-  var V = "b9bd8d3e2b6f", shown = false, last = 0;
+  var V = "1705537e0ed1", shown = false, last = 0;
   if (window.parent !== window) return; // a problem's Scratch Pad frame: the app around it shows the button
   function check() {
     if (shown || Date.now() - last < 60000 || navigator.onLine === false) return;
