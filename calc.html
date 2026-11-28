@@ -872,6 +872,13 @@ function tq(l, s) { return mx(l + " = " + MI(s, "t")); }  // v(t) = ...: write t
 function DIH(a, b, h, v) {
   return '<span class="m"><span class="intl"><span class="ib">' + lim(String(b)) + '</span><span class="is">∫</span><span class="ia">' + lim(String(a)) + "</span></span>" + h + "&thinsp;<i>d" + (v || "x") + "</i></span>";
 }
+// Block D-F helpers (Nov 27): a limit, a fraction, and integrals whose limits can be ∞ (lim() would try to parse "∞")
+function LX(to, h) { return '<span class="m">lim<sub>' + to + "</sub>&thinsp;" + h + "</span>"; }
+function FRC(n, d) { return '<span class="frac"><span>' + n + "</span><span>" + d + "</span></span>"; }
+function DXH(a, b, h, v) {
+  return '<span class="m"><span class="intl"><span class="ib">' + b + '</span><span class="is">∫</span><span class="ia">' + a + "</span></span>" + h + "&thinsp;<i>d" + (v || "x") + "</i></span>";
+}
+function DX(a, b, q, v) { return DXH(a, b, body(q, v), v); }
 /* A small inline graph. Colors come from the theme, so it works in light and dark.
    fig({ x: [x0, x1], y: [y0, y1],            the window
          curves: [{ f: "x^2", from, to, alt, inv }],   inv: the curve is x = f(y); alt: second color
@@ -2026,21 +2033,579 @@ var SESSIONS = [
   ] }
 },
 /* ================= Block D ================= */
-{ id: "D1", block: "D", date: "2026-11-11", title: "Algebra toolkit for integrals", test: "Problem set", topics: ["Splitting fractions and long division", "Completing the square", "Swapping in trig identities"], links: [["Paul: Rational Expressions", PA + "RationalExpressions.aspx"], ["Paul: Dividing Polynomials", PA + "DividingPolynomials.aspx"], ["Paul: Integration Strategy", P2 + "IntegrationStrategy.aspx"]] },
-{ id: "D2", block: "D", date: "2026-11-13", title: "Product rule → integration by parts", test: "Problem set", topics: ["Product rule review", "∫ u dv = uv − ∫ v du, and choosing u"], links: [["Paul: Product & Quotient Rule", P1 + "ProductQuotientRule.aspx"], ["Paul: Integration by Parts", P2 + "IntegrationByParts.aspx"]] },
-{ id: "D3", block: "D", date: "2026-11-15", title: "Trig identities → trig integrals", test: "Recall drill", topics: ["Unit circle in radians", "Pythagorean, double-angle and half-angle identities"], links: [["Paul: Trig Functions", P1 + "TrigFcns.aspx"], ["Paul: Integrals with Trig", P2 + "IntegralsWithTrig.aspx"], ["Prof. Leonard: Precalc playlist", LEO_PRE]] },
-{ id: "D4", block: "D", date: "2026-11-17", title: "Inverse trig and right triangles → trig substitution", test: "Recall drill", topics: ["arcsin and arctan and their derivatives", "Reading a right triangle to convert back to x"], links: [["Paul: Derivatives of Inverse Trig", P1 + "DiffInvTrigFcns.aspx"], ["Paul: Trig Substitutions", P2 + "TrigSubstitutions.aspx"]] },
-{ id: "D5", block: "D", date: "2026-11-19", title: "Factoring and long division → partial fractions", test: "Problem set", topics: ["Factoring polynomials completely", "Polynomial long division", "Setting up partial fractions"], links: [["Paul: Factoring", PA + "Factoring.aspx"], ["Paul: Partial Fractions (algebra)", PA + "PartialFractions.aspx"], ["Paul: Partial Fractions (integrals)", P2 + "PartialFractions.aspx"]] },
-{ id: "D6", block: "D", date: "2026-11-22", title: "Choosing a technique + Block D quiz", test: "Timed quiz", topics: ["Naming the technique before solving", "Timed mixed quiz"], links: [["Paul: Integration Strategy", P2 + "IntegrationStrategy.aspx"]] },
+/* ================= D1 ================= */
+{ id: "D1", block: "D", date: "2026-11-11", title: "Algebra toolkit for integrals", test: "Problem set",
+  topics: ["Splitting fractions and long division", "Completing the square", "Swapping in trig identities"],
+  links: [["Paul: Rational Expressions", PA + "RationalExpressions.aspx"], ["Paul: Dividing Polynomials", PA + "DividingPolynomials.aspx"], ["Paul: Integration Strategy", P2 + "IntegrationStrategy.aspx"]],
+  parts: [
+    { t: "Rewrite first, then integrate", h: "<p>Section 8.1 has one big idea: when no rule fits, change how the integrand looks until one does. The integral doesn’t change, only its form.</p>" +
+      tbl(["You see", "Try", "Ends up as"], [
+        ["A fraction with one term on the bottom", "Split it into one fraction per top term", "Powers of x"],
+        ["Top degree ≥ bottom degree", "Long division", "A polynomial plus a smaller fraction"],
+        [M("1/(x^2 + 4x + 5)") + ", a quadratic that won’t factor", "Complete the square", "arctan or arcsin"],
+        ["Trig that won’t integrate as is", "An identity, or multiply by a clever form of 1", "Something in the table"]
+      ]) + rule("Always look for a u-substitution first. " + II("x/(x^2 + 1)") + " is just u = x² + 1, no algebra needed.") },
+    { t: "Splitting a fraction", h: "<p>When the bottom is a single term, divide each top term by it:</p>" +
+      steps([II("(x^2 + 3x - 1)/x"), "= " + II("x + 3 - 1/x"), "= " + M("x^2/2 + 3x - ln|x| + C")]) +
+      rule("You can split over the top, never over the bottom: 1/(x + 1) is <b>not</b> 1/x + 1.") },
+    { t: "Long division", h: "<p>If the top’s degree is at least the bottom’s, divide first. " + II("(x^2 + 1)/(x - 1)") + ":</p>" +
+      steps(["Divide: x² + 1 = (x − 1)(x + 1) + 2", "So (x² + 1)/(x − 1) = x + 1 + 2/(x − 1)", "Integrate: " + M("x^2/2 + x + 2ln|x - 1| + C")]) +
+      "<p>A quick version for small cases: add and subtract to make the top match the bottom.</p>" +
+      steps(["x/(x + 1) = (x + 1 − 1)/(x + 1) = 1 − 1/(x + 1)", II("x/(x + 1)") + " = " + M("x - ln|x + 1| + C")]) },
+    { t: "Completing the square", h: "<p>A quadratic on the bottom that won’t factor becomes (something)² + a number. Then one of these fits:</p>" +
+      tbl(["Integral", "Answer"], [
+        ['<span class="m"><span class="is">∫</span>' + FRC("1", "<i>u</i><sup>2</sup> + <i>a</i><sup>2</sup>") + "&thinsp;<i>du</i></span>", '<span class="m">' + FRC("1", "<i>a</i>") + " arctan " + FRC("<i>u</i>", "<i>a</i>") + " + <i>C</i></span>"],
+        ['<span class="m"><span class="is">∫</span>' + FRC("1", "√(<i>a</i><sup>2</sup> − <i>u</i><sup>2</sup>)") + "&thinsp;<i>du</i></span>", '<span class="m">arcsin ' + FRC("<i>u</i>", "<i>a</i>") + " + <i>C</i></span>"]
+      ]) +
+      steps(["x² + 4x + 5: half of 4 is 2, and 2² = 4, so x² + 4x + 5 = (x + 2)² + 1", II("1/(x^2 + 4x + 5)") + " = " + II("1/((x + 2)^2 + 1)"), "u = x + 2, a = 1: " + M("arctan(x + 2) + C")]) +
+      steps(["Under a root: 6x − x² − 8 = −(x² − 6x + 8) = −((x − 3)² − 1) = 1 − (x − 3)²", II("1/sqrt(6x - x^2 - 8)") + " = " + M("arcsin(x - 3) + C")]) },
+    { t: "Trig: an identity or a form of 1", h: "<p>Multiplying by the conjugate over itself is multiplying by 1, and it can unlock a Pythagorean identity:</p>" +
+      steps([II("1/(1 + sin(x))") + " · (1 − sin x)/(1 − sin x)", "= (1 − sin x)/(1 − sin²x) = (1 − sin x)/cos²x", "= sec²x − sec x tan x (split the fraction)", "= " + M("tan(x) - sec(x) + C")]) +
+      rule("This is the same conjugate trick from limits, aimed at 1 − sin²x = cos²x.") }
+  ],
+  probs: [
+    { k: "i", q: "(x^2 + 3x - 1)/x", type: "antideriv", ans: "x^2/2 + 3x - ln|x| + C", hint: "Divide each top term by x.", sol: ["Split: x + 3 − 1/x", "Integrate each: x²/2 + 3x − ln|x| + C"] },
+    { k: "i", q: "(4x^3 - 2sqrt(x))/x", type: "antideriv", ans: "(4/3)x^3 - 4sqrt(x) + C", hint: "Split, then write √x / x as a power of x.", sol: ["Split: 4x² − 2x^(1/2)/x = 4x² − 2x^(−1/2)", "4x² → (4/3)x³", "−2x^(−1/2) → −2·x^(1/2)/(1/2) = −4√x", "(4/3)x³ − 4√x + C"] },
+    { k: "i", q: "x/(x + 1)", type: "antideriv", ans: "x - ln|x + 1| + C", hint: "Write the top as (x + 1) − 1.", sol: ["x/(x + 1) = (x + 1 − 1)/(x + 1) = 1 − 1/(x + 1)", "Integrate: x − ln|x + 1| + C"] },
+    { k: "i", q: "(x^2 + 1)/(x - 1)", type: "antideriv", ans: "x^2/2 + x + 2ln|x - 1| + C", hint: "Long division: x² + 1 = (x − 1)(x + 1) + 2.", sol: ["Divide: (x² + 1)/(x − 1) = x + 1 + 2/(x − 1)", "Integrate: x²/2 + x + 2ln|x − 1| + C"] },
+    { k: "i", q: "1/(x^2 + 4x + 5)", type: "antideriv", ans: "arctan(x + 2) + C", hint: "Complete the square: x² + 4x + 5 = (x + 2)² + 1.", sol: ["x² + 4x + 5 = (x + 2)² + 1", "u = x + 2, du = dx: ∫ 1/(u² + 1) du = arctan u", "arctan(x + 2) + C"] },
+    { k: "i", q: "1/(x^2 + 6x + 13)", type: "antideriv", ans: "(1/2)arctan((x + 3)/2) + C", hint: "Complete the square, then a = 2.", sol: ["x² + 6x + 13 = (x + 3)² + 4", "u = x + 3, a = 2: (1/a) arctan(u/a)", "(1/2) arctan((x + 3)/2) + C"] },
+    { k: "i", q: "1/sqrt(6x - x^2 - 8)", type: "antideriv", ans: "arcsin(x - 3) + C", pts: [2.2, 2.5, 2.9, 3.3, 3.6, 3.85], hint: "Factor out the minus: −(x² − 6x + 8). Complete the square inside.", sol: ["6x − x² − 8 = −(x² − 6x + 8) = −((x − 3)² − 1) = 1 − (x − 3)²", "u = x − 3, a = 1: ∫ 1/√(1 − u²) du = arcsin u", "arcsin(x − 3) + C"] },
+    { k: "i", q: "(4x - 1)/(x^2 + 1)", type: "antideriv", ans: "2ln(x^2 + 1) - arctan(x) + C", hint: "Split into 4x/(x² + 1) and 1/(x² + 1).", sol: ["Split: 4x/(x² + 1) − 1/(x² + 1)", "4x/(x² + 1): u = x² + 1, du = 2x dx, so it’s 2∫du/u = 2ln(x² + 1)", "1/(x² + 1) → arctan x", "2ln(x² + 1) − arctan x + C"] },
+    { k: "i", q: "1/(1 + sin(x))", type: "antideriv", ans: "tan(x) - sec(x) + C", hint: "Multiply top and bottom by 1 − sin x.", sol: ["Multiply by (1 − sin x)/(1 − sin x): (1 − sin x)/(1 − sin²x) = (1 − sin x)/cos²x", "Split: 1/cos²x − sin x/cos²x = sec²x − sec x tan x", "tan x − sec x + C"] }
+  ]
+},
+/* ================= D2 ================= */
+{ id: "D2", block: "D", date: "2026-11-13", title: "Product rule → integration by parts", test: "Problem set", star: true,
+  topics: ["Product rule review", "∫ u dv = uv − ∫ v du, and choosing u", "Using parts twice, and the loop trick", "Parts on definite integrals"],
+  links: [["Paul: Product & Quotient Rule", P1 + "ProductQuotientRule.aspx"], ["Paul: Integration by Parts", P2 + "IntegrationByParts.aspx"]],
+  parts: [
+    { t: "The product rule, run backwards", h: "<p>The product rule says (uv)′ = u′v + uv′. Integrate both sides and move one piece over:</p>" +
+      rule('<span class="m"><span class="is">∫</span><i>u</i>&thinsp;<i>dv</i> = <i>uv</i> − <span class="is">∫</span><i>v</i>&thinsp;<i>du</i></span>') +
+      "<p>You split the integrand into two pieces: <b>u</b>, which you’ll differentiate, and <b>dv</b>, which you’ll integrate (dv includes the dx). The win is when ∫ v du is easier than what you started with.</p>" },
+    { t: "Choosing u: LIATE", h: "<p>Pick u as whichever comes first in this list. Everything else is dv.</p>" +
+      tbl(["Letter", "Type", "Examples"], [["L", "Logs", "ln x"], ["I", "Inverse trig", "arctan x, arcsin x"], ["A", "Algebraic", "x, x², 3x + 1"], ["T", "Trig", "sin x, cos 2x"], ["E", "Exponential", "eˣ, e^(3x)"]]) +
+      rule("Logs and inverse trig go first because their derivatives are simple and their integrals aren’t. Exponentials go last because they integrate to themselves.") },
+    { t: "Worked example: ∫ x eˣ dx", h: tbl(["u = x", "dv = eˣ dx"], [["du = dx", "v = eˣ"]]) +
+      steps(["uv − ∫ v du = xeˣ − ∫ eˣ dx", "= xeˣ − eˣ + C"]) +
+      "<p>Check by differentiating: (xeˣ − eˣ)′ = eˣ + xeˣ − eˣ = xeˣ. ✓</p>" + rule("Set up the little 2×2 box every time. Most mistakes come from skipping it.") },
+    { t: "When there’s only one piece: ln x", h: "<p>" + II("ln(x)") + " has no product, so make one: u = ln x and dv = dx.</p>" +
+      tbl(["u = ln x", "dv = dx"], [["du = (1/x) dx", "v = x"]]) +
+      steps(["x ln x − ∫ x · (1/x) dx = x ln x − ∫ 1 dx", "= " + M("x ln(x) - x + C")]) +
+      "<p>The same trick does " + II("arctan(x)") + ": u = arctan x, dv = dx gives x arctan x − ∫ x/(1 + x²) dx = " + M("x arctan(x) - ln(1 + x^2)/2 + C") + ".</p>" },
+    { t: "Twice, and the loop", h: "<p><b>Twice:</b> " + II("x^2 e^x") + ". u = x², dv = eˣ dx gives x²eˣ − ∫ 2x eˣ dx. That’s the worked example again, times 2:</p>" +
+      steps(["x²eˣ − 2(xeˣ − eˣ) + C", "= " + M("e^x(x^2 - 2x + 2) + C")]) +
+      "<p><b>The loop:</b> " + II("e^x sin(x)") + ". Call it I. Use parts twice (u = sin x, then u = cos x) and I comes back:</p>" +
+      steps(["I = eˣ sin x − ∫ eˣ cos x dx", "∫ eˣ cos x dx = eˣ cos x + ∫ eˣ sin x dx = eˣ cos x + I", "So I = eˣ sin x − eˣ cos x − I", "2I = eˣ(sin x − cos x), so I = " + M("e^x(sin(x) - cos(x))/2 + C")]) +
+      rule("Keep the same type as u both times (trig both times here). Switching sends you back to the start.") },
+    { t: "Definite integrals", h: rule('<span class="m"><span class="intl"><span class="ib"><i>b</i></span><span class="is">∫</span><span class="ia"><i>a</i></span></span><i>u</i>&thinsp;<i>dv</i> = <i>uv</i>|<sub><i>a</i></sub><sup><i>b</i></sup> − <span class="intl"><span class="ib"><i>b</i></span><span class="is">∫</span><span class="ia"><i>a</i></span></span><i>v</i>&thinsp;<i>du</i></span>') +
+      steps([DI("0", "1", "x e^x") + ": the antiderivative is xeˣ − eˣ", "At 1: e − e = 0. At 0: 0 − 1 = −1.", "0 − (−1) = 1"]) }
+  ],
+  probs: [
+    { k: "i", q: "x cos(x)", type: "antideriv", ans: "x sin(x) + cos(x) + C", hint: "u = x, dv = cos x dx.", sol: ["u = x, du = dx; dv = cos x dx, v = sin x", "x sin x − ∫ sin x dx", "x sin x + cos x + C"] },
+    { k: "i", q: "x e^(2x)", type: "antideriv", ans: "x e^(2x)/2 - e^(2x)/4 + C", hint: "u = x, dv = e^(2x) dx, so v = e^(2x)/2.", sol: ["u = x, du = dx; dv = e^(2x) dx, v = e^(2x)/2", "x e^(2x)/2 − ∫ e^(2x)/2 dx", "x e^(2x)/2 − e^(2x)/4 + C"] },
+    { k: "i", q: "ln(x)", type: "antideriv", ans: "x ln(x) - x + C", hint: "u = ln x, dv = dx.", sol: ["u = ln x, du = dx/x; dv = dx, v = x", "x ln x − ∫ x · (1/x) dx = x ln x − ∫ 1 dx", "x ln x − x + C"] },
+    { k: "i", q: "x ln(x)", type: "antideriv", ans: "x^2 ln(x)/2 - x^2/4 + C", hint: "LIATE: the log is u.", sol: ["u = ln x, du = dx/x; dv = x dx, v = x²/2", "(x²/2) ln x − ∫ (x²/2)(1/x) dx = (x²/2) ln x − ∫ x/2 dx", "(x²/2) ln x − x²/4 + C"] },
+    { k: "i", q: "x sin(3x)", type: "antideriv", ans: "-x cos(3x)/3 + sin(3x)/9 + C", hint: "u = x, dv = sin 3x dx, so v = −cos(3x)/3.", sol: ["u = x, du = dx; dv = sin 3x dx, v = −cos(3x)/3", "−x cos(3x)/3 + ∫ cos(3x)/3 dx", "−x cos(3x)/3 + sin(3x)/9 + C"] },
+    { k: "i", q: "x^2 e^x", type: "antideriv", ans: "e^x(x^2 - 2x + 2) + C", hint: "Parts twice. The second time is ∫ x eˣ dx.", sol: ["u = x², dv = eˣ dx: x²eˣ − ∫ 2x eˣ dx", "∫ x eˣ dx = xeˣ − eˣ", "x²eˣ − 2xeˣ + 2eˣ + C = eˣ(x² − 2x + 2) + C"] },
+    { k: "i", q: "arctan(x)", type: "antideriv", ans: "x arctan(x) - ln(x^2 + 1)/2 + C", hint: "u = arctan x, dv = dx. The leftover integral is a u-sub.", sol: ["u = arctan x, du = dx/(1 + x²); dv = dx, v = x", "x arctan x − ∫ x/(1 + x²) dx", "w = 1 + x², dw = 2x dx: ∫ x/(1 + x²) dx = (1/2) ln(1 + x²)", "x arctan x − (1/2) ln(1 + x²) + C"] },
+    { k: "i", q: "e^x sin(x)", type: "antideriv", ans: "e^x(sin(x) - cos(x))/2 + C", hint: "Parts twice with trig as u both times, then solve for the integral.", sol: ["I = eˣ sin x − ∫ eˣ cos x dx  (u = sin x, dv = eˣ dx)", "∫ eˣ cos x dx = eˣ cos x + I  (u = cos x, dv = eˣ dx)", "I = eˣ sin x − eˣ cos x − I", "2I = eˣ(sin x − cos x), so I = eˣ(sin x − cos x)/2 + C"] },
+    { k: "di", a: "0", b: "1", q: "x e^x", type: "number", ans: "1", hint: "Antiderivative xeˣ − eˣ, then plug in.", sol: ["Antiderivative: xeˣ − eˣ", "At 1: e − e = 0", "At 0: 0 − 1 = −1", "0 − (−1) = 1"] },
+    { k: "di", a: "1", b: "e", q: "ln(x)", type: "number", ans: "1", hint: "Antiderivative x ln x − x. ln e = 1, ln 1 = 0.", sol: ["Antiderivative: x ln x − x", "At e: e·1 − e = 0", "At 1: 0 − 1 = −1", "0 − (−1) = 1"] }
+  ]
+},
+/* ================= D3 ================= */
+{ id: "D3", block: "D", date: "2026-11-15", title: "Trig identities → trig integrals", test: "Recall drill", flash: "trig8",
+  topics: ["Pythagorean, double-angle and half-angle identities", "Odd powers of sin or cos: save one", "Even powers: half-angle", "Powers of tan and sec"],
+  links: [["Paul: Trig Functions", P1 + "TrigFcns.aspx"], ["Paul: Integrals Involving Trig Functions", P2 + "IntegralsWithTrig.aspx"], ["Prof. Leonard: Precalc playlist", LEO_PRE]],
+  parts: [
+    { t: "The identities you need", h: tbl(["Identity", "Use it to"], [
+        ["sin²x + cos²x = 1", "turn sin² into 1 − cos², or the other way"],
+        ["1 + tan²x = sec²x", "turn tan² into sec² − 1, or the other way"],
+        ["sin²x = (1 − cos 2x)/2", "lower an even power of sin"],
+        ["cos²x = (1 + cos 2x)/2", "lower an even power of cos"],
+        ["sin x cos x = (1/2) sin 2x", "a product of the two"]
+      ]) + "<p>And the two derivatives that make tan and sec work: (tan x)′ = sec²x and (sec x)′ = sec x tan x.</p>" +
+      rule("The flashcards below drill these. Do them until you don’t need to think.") },
+    { t: "An odd power of sin or cos: save one", h: "<p>Peel off one factor of the odd one to be the du. Turn everything else into the other function.</p>" +
+      steps([II("sin(x)^3") + " = ∫ sin²x · sin x dx = ∫ (1 − cos²x) sin x dx", "u = cos x, du = −sin x dx: −∫ (1 − u²) du = −u + u³/3", "= " + M("cos(x)^3/3 - cos(x) + C")]) +
+      steps([II("sin(x)^2 cos(x)^3") + ": cos is odd, so save one cos", "= ∫ sin²x (1 − sin²x) cos x dx", "u = sin x: ∫ (u² − u⁴) du = " + M("sin(x)^3/3 - sin(x)^5/5 + C")]) },
+    { t: "Both powers even: half-angle", h: "<p>Nothing to save, so lower the powers:</p>" +
+      steps([II("sin(x)^2") + " = ∫ (1 − cos 2x)/2 dx", "= " + M("x/2 - sin(2x)/4 + C")]) +
+      steps([II("cos(x)^2") + " = ∫ (1 + cos 2x)/2 dx = " + M("x/2 + sin(2x)/4 + C")]) +
+      "<p>On a definite integral: " + DI("0", "pi", "sin(x)^2") + " = (x/2 − sin 2x/4) from 0 to π = π/2.</p>" },
+    { t: "Powers of tan and sec", h: tbl(["When", "Save", "Turn the rest into", "Then"], [
+        ["sec has an even power", "sec²x", "tan, using sec² = 1 + tan²", "u = tan x"],
+        ["tan has an odd power", "sec x tan x", "sec, using tan² = sec² − 1", "u = sec x"]
+      ]) +
+      steps([II("sec(x)^4") + " = ∫ sec²x · sec²x dx = ∫ (1 + tan²x) sec²x dx", "u = tan x: ∫ (1 + u²) du = " + M("tan(x) + tan(x)^3/3 + C")]) +
+      steps([II("tan(x)^3 sec(x)") + " = ∫ tan²x · sec x tan x dx = ∫ (sec²x − 1) sec x tan x dx", "u = sec x: ∫ (u² − 1) du = " + M("sec(x)^3/3 - sec(x) + C")]) +
+      "<p>Two to know by heart: " + II("tan(x)") + " = " + M("ln|sec(x)| + C") + " and " + II("sec(x)") + " = " + M("ln|sec(x) + tan(x)| + C") + ". And " + II("tan(x)^2") + " = ∫ (sec²x − 1) dx = " + M("tan(x) - x + C") + ".</p>" }
+  ],
+  probs: [
+    { k: "i", q: "sin(x)^3", type: "antideriv", ans: "cos(x)^3/3 - cos(x) + C", hint: "Save one sin x. Turn sin²x into 1 − cos²x.", sol: ["∫ (1 − cos²x) sin x dx", "u = cos x, du = −sin x dx: −∫ (1 − u²) du", "−u + u³/3 = cos³x/3 − cos x + C"] },
+    { k: "i", q: "cos(x)^3", type: "antideriv", ans: "sin(x) - sin(x)^3/3 + C", hint: "Save one cos x. Turn cos²x into 1 − sin²x.", sol: ["∫ (1 − sin²x) cos x dx", "u = sin x, du = cos x dx: ∫ (1 − u²) du", "u − u³/3 = sin x − sin³x/3 + C"] },
+    { k: "i", q: "sin(x)^2 cos(x)^3", type: "antideriv", ans: "sin(x)^3/3 - sin(x)^5/5 + C", hint: "cos has the odd power. Save one cos x.", sol: ["∫ sin²x (1 − sin²x) cos x dx", "u = sin x: ∫ (u² − u⁴) du", "u³/3 − u⁵/5 = sin³x/3 − sin⁵x/5 + C"] },
+    { k: "i", q: "cos(x)^2", type: "antideriv", ans: "x/2 + sin(2x)/4 + C", hint: "Half-angle: cos²x = (1 + cos 2x)/2.", sol: ["∫ (1 + cos 2x)/2 dx = ∫ 1/2 dx + (1/2)∫ cos 2x dx", "x/2 + (1/2)(sin 2x / 2)", "x/2 + sin(2x)/4 + C"] },
+    { k: "di", a: "0", b: "pi", q: "sin(x)^2", type: "number", ans: "pi/2", hint: "Half-angle, then plug in. sin 2π = sin 0 = 0.", sol: ["∫ (1 − cos 2x)/2 dx = x/2 − sin(2x)/4", "At π: π/2 − 0. At 0: 0 − 0.", "π/2"] },
+    { k: "i", q: "tan(x)^2", type: "antideriv", ans: "tan(x) - x + C", hint: "tan²x = sec²x − 1.", sol: ["∫ (sec²x − 1) dx", "tan x − x + C"] },
+    { k: "i", q: "sec(x)^4", type: "antideriv", ans: "tan(x) + tan(x)^3/3 + C", hint: "Save sec²x. The other sec²x is 1 + tan²x.", sol: ["∫ (1 + tan²x) sec²x dx", "u = tan x, du = sec²x dx: ∫ (1 + u²) du", "u + u³/3 = tan x + tan³x/3 + C"] },
+    { k: "i", q: "tan(x)^3 sec(x)", type: "antideriv", ans: "sec(x)^3/3 - sec(x) + C", hint: "Save sec x tan x. The tan²x left is sec²x − 1.", sol: ["∫ tan²x · sec x tan x dx = ∫ (sec²x − 1) sec x tan x dx", "u = sec x, du = sec x tan x dx: ∫ (u² − 1) du", "u³/3 − u = sec³x/3 − sec x + C"] },
+    { k: "i", q: "tan(x)^3", type: "antideriv", ans: "tan(x)^2/2 - ln|sec(x)| + C", hint: "tan³x = tan x (sec²x − 1). Split into two integrals.", sol: ["∫ tan x sec²x dx − ∫ tan x dx", "First: u = tan x, du = sec²x dx, so it’s u²/2 = tan²x/2", "Second: ∫ tan x dx = ln|sec x|", "tan²x/2 − ln|sec x| + C"] }
+  ]
+},
+/* ================= D4 ================= */
+{ id: "D4", block: "D", date: "2026-11-17", title: "Inverse trig and right triangles → trig substitution", test: "Recall drill", flash: "tsub",
+  topics: ["arcsin and arctan and their derivatives", "Which substitution for which root", "Reading a right triangle to convert back to x", "Changing the limits to θ"],
+  links: [["Paul: Derivatives of Inverse Trig", P1 + "DiffInvTrigFcns.aspx"], ["Paul: Trig Substitutions", P2 + "TrigSubstitutions.aspx"]],
+  parts: [
+    { t: "Inverse trig, quickly", h: tbl(["Derivative", "So the integral"], [
+        [DD("arcsin(x)") + " = " + M("1/sqrt(1 - x^2)"), "∫ 1/√(a² − x²) dx = arcsin(x/a) + C"],
+        [DD("arctan(x)") + " = " + M("1/(1 + x^2)"), "∫ 1/(a² + x²) dx = (1/a) arctan(x/a) + C"]
+      ]) + "<p>arcsin x is the angle whose sine is x. arctan x is the angle whose tangent is x. Trig substitution runs on exactly that idea: the angle θ stands in for x.</p>" },
+    { t: "Pick the substitution from the root", h: tbl(["You see", "Let", "Because", "The root becomes"], [
+        ["√(a² − x²)", "x = a sin θ", "1 − sin²θ = cos²θ", "a cos θ"],
+        ["√(a² + x²)", "x = a tan θ", "1 + tan²θ = sec²θ", "a sec θ"],
+        ["√(x² − a²)", "x = a sec θ", "sec²θ − 1 = tan²θ", "a tan θ"]
+      ]) + rule("Try a plain u-sub first. " + II("x/sqrt(9 - x^2)") + " has the root’s inside derivative (up to a constant) sitting there: u = 9 − x² gives " + M("-sqrt(9 - x^2) + C") + ". Save trig sub for when that fails.") },
+    { t: "Worked example: x = 3 sin θ", h: "<p>" + II("1/(x^2 sqrt(9 - x^2))") + "</p>" +
+      steps(["x = 3 sin θ, dx = 3 cos θ dθ, √(9 − x²) = √(9 − 9sin²θ) = 3 cos θ",
+        "∫ 3cos θ / (9sin²θ · 3cos θ) dθ = (1/9) ∫ csc²θ dθ",
+        "= −(1/9) cot θ + C",
+        "Back to x with a triangle (next part): cot θ = √(9 − x²)/x",
+        "= " + M("-sqrt(9 - x^2)/(9x) + C")]) },
+    { t: "The triangle takes you back to x", h: "<p>From x = 3 sin θ, sin θ = x/3 = opposite/hypotenuse. Draw it:</p>" +
+      steps(["Opposite side: x. Hypotenuse: 3.", "Adjacent side by Pythagoras: √(9 − x²).", "Now read off anything: cos θ = √(9 − x²)/3, tan θ = x/√(9 − x²), cot θ = √(9 − x²)/x."]) +
+      tbl(["Substitution", "Opposite", "Adjacent", "Hypotenuse"], [["x = a sin θ", "x", "√(a² − x²)", "a"], ["x = a tan θ", "x", "a", "√(a² + x²)"], ["x = a sec θ", "√(x² − a²)", "a", "x"]]) +
+      rule("If θ itself is left in the answer, write it as arcsin(x/a), arctan(x/a), or whatever undoes your substitution.") },
+    { t: "Worked example: x = 2 tan θ", h: "<p>" + II("1/(x^2 + 4)^(3/2)") + "</p>" +
+      steps(["x = 2 tan θ, dx = 2 sec²θ dθ, x² + 4 = 4 sec²θ, so (x² + 4)^(3/2) = 8 sec³θ",
+        "∫ 2sec²θ / (8 sec³θ) dθ = (1/4) ∫ cos θ dθ = (1/4) sin θ + C",
+        "Triangle: opposite x, adjacent 2, hypotenuse √(x² + 4). sin θ = x/√(x² + 4).",
+        "= " + M("x/(4sqrt(x^2 + 4)) + C")]) },
+    { t: "Definite: change the limits to θ", h: "<p>" + DI("0", "2", "sqrt(4 - x^2)") + " (a quarter of a circle of radius 2, so it should be π):</p>" +
+      steps(["x = 2 sin θ, dx = 2 cos θ dθ, √(4 − x²) = 2 cos θ", "x = 0 → θ = 0. x = 2 → sin θ = 1 → θ = π/2.", "∫ from 0 to π/2 of 4cos²θ dθ = 4(θ/2 + sin 2θ/4) from 0 to π/2", "= 4(π/4) = π ✓"]) +
+      "<p>With new limits you never draw the triangle.</p>" }
+  ],
+  probs: [
+    { k: "i", q: "1/sqrt(9 - x^2)", type: "antideriv", ans: "arcsin(x/3) + C", hint: "It’s the arcsin form with a = 3.", sol: ["∫ 1/√(a² − x²) dx = arcsin(x/a) + C, with a = 3", "arcsin(x/3) + C"] },
+    { k: "i", q: "1/(x^2 + 16)", type: "antideriv", ans: "(1/4)arctan(x/4) + C", hint: "The arctan form with a = 4.", sol: ["∫ 1/(a² + x²) dx = (1/a) arctan(x/a) + C, with a = 4", "(1/4) arctan(x/4) + C"] },
+    { k: "i", q: "x/sqrt(9 - x^2)", type: "antideriv", ans: "-sqrt(9 - x^2) + C", hint: "No trig sub needed: u = 9 − x².", sol: ["u = 9 − x², du = −2x dx, so x dx = −du/2", "−(1/2) ∫ u^(−1/2) du = −u^(1/2)", "−√(9 − x²) + C"] },
+    { k: "txt", text: "Which substitution fits " + II("sqrt(x^2 - 25)") + "?", type: "choice", opts: ["x = 5 sin θ", "x = 5 tan θ", "x = 5 sec θ"], ans: 2, sol: ["√(x² − a²) means x = a sec θ, since sec²θ − 1 = tan²θ.", "Here a = 5, so x = 5 sec θ and the root becomes 5 tan θ."] },
+    { k: "txt", text: "You set x = 2 tan θ. Write sec θ in terms of x.", type: "expr", ans: "sqrt(x^2 + 4)/2", hint: "tan θ = x/2: opposite x, adjacent 2. Find the hypotenuse.", sol: ["tan θ = x/2: opposite x, adjacent 2", "Hypotenuse: √(x² + 4)", "sec θ = hypotenuse/adjacent = √(x² + 4)/2"] },
+    { k: "i", q: "1/(x^2 sqrt(9 - x^2))", type: "antideriv", ans: "-sqrt(9 - x^2)/(9x) + C", hint: "x = 3 sin θ. You’ll get (1/9)∫csc²θ dθ.", sol: ["x = 3 sin θ, dx = 3 cos θ dθ, √(9 − x²) = 3 cos θ", "∫ 3cos θ/(9sin²θ · 3cos θ) dθ = (1/9)∫ csc²θ dθ = −(1/9) cot θ", "Triangle: opposite x, hypotenuse 3, adjacent √(9 − x²), so cot θ = √(9 − x²)/x", "−√(9 − x²)/(9x) + C"] },
+    { k: "i", q: "1/(x^2 + 4)^(3/2)", type: "antideriv", ans: "x/(4sqrt(x^2 + 4)) + C", hint: "x = 2 tan θ. The integral becomes (1/4)∫cos θ dθ.", sol: ["x = 2 tan θ, dx = 2sec²θ dθ, (x² + 4)^(3/2) = 8sec³θ", "∫ 2sec²θ/(8sec³θ) dθ = (1/4)∫ cos θ dθ = (1/4) sin θ", "Triangle: opposite x, adjacent 2, hypotenuse √(x² + 4), so sin θ = x/√(x² + 4)", "x/(4√(x² + 4)) + C"] },
+    { k: "di", a: "0", b: "2", q: "sqrt(4 - x^2)", type: "number", ans: "pi", hint: "x = 2 sin θ, new limits 0 to π/2. (Or: it’s a quarter circle.)", sol: ["x = 2 sin θ, dx = 2cos θ dθ, √(4 − x²) = 2cos θ; limits 0 → 0, 2 → π/2", "∫ 4cos²θ dθ = 4(θ/2 + sin 2θ/4) from 0 to π/2", "4 · π/4 = π"] }
+  ]
+},
+/* ================= D5 ================= */
+{ id: "D5", block: "D", date: "2026-11-19", title: "Factoring and long division → partial fractions", test: "Problem set", star: true,
+  topics: ["Factoring polynomials completely", "Polynomial long division", "Setting up partial fractions", "Solving for A and B fast"],
+  links: [["Paul: Factoring", PA + "Factoring.aspx"], ["Paul: Partial Fractions (algebra)", PA + "PartialFractions.aspx"], ["Paul: Partial Fractions (integrals)", P2 + "PartialFractions.aspx"]],
+  parts: [
+    { t: "The idea", h: "<p>Adding fractions goes one way: 2/(x − 3) − 1/(x + 2) = (x + 7)/((x − 3)(x + 2)). Partial fractions goes back the other way, because the pieces are easy to integrate (each is a ln).</p>" +
+      steps(["Is the top’s degree ≥ the bottom’s? Long division first (D1).", "Factor the bottom completely.", "Write the setup (next part) and solve for the letters.", "Integrate each piece."]) },
+    { t: "The setup depends on the factors", h: tbl(["Factor in the bottom", "Its pieces"], [
+        ["(x − a), each one different", "A/(x − a)"],
+        ["(x − a)², repeated", "A/(x − a) + B/(x − a)²"],
+        ["x² + c, won’t factor", "(Bx + C)/(x² + c)"]
+      ]) + rule("A quadratic that won’t factor gets a linear top (Bx + C), not just a number.") },
+    { t: "Worked example: two linear factors", h: "<p>" + II("(x + 7)/(x^2 - x - 6)") + "</p>" +
+      steps(["Factor: x² − x − 6 = (x − 3)(x + 2)", "(x + 7)/((x − 3)(x + 2)) = A/(x − 3) + B/(x + 2)", "Clear the bottoms: x + 7 = A(x + 2) + B(x − 3)", "x = 3: 10 = 5A, so A = 2", "x = −2: 5 = −5B, so B = −1", "∫ (2/(x − 3) − 1/(x + 2)) dx = " + M("2ln|x - 3| - ln|x + 2| + C")]) +
+      rule("Plug in the x that zeros out each factor. Each one kills all the letters but one.") },
+    { t: "Repeated and quadratic factors", h: "<p><b>Repeated:</b> " + II("1/(x(x - 1)^2)") + "</p>" +
+      steps(["1/(x(x − 1)²) = A/x + B/(x − 1) + C/(x − 1)²", "1 = A(x − 1)² + Bx(x − 1) + Cx", "x = 0: A = 1. x = 1: C = 1.", "No x left to plug in for B, so match the x² terms: 0 = A + B, so B = −1", "∫ (1/x − 1/(x − 1) + 1/(x − 1)²) dx = " + M("ln|x| - ln|x - 1| - 1/(x - 1) + C")]) +
+      "<p><b>Quadratic:</b> " + II("2/(x(x^2 + 1))") + "</p>" +
+      steps(["2/(x(x² + 1)) = A/x + (Bx + C)/(x² + 1)", "2 = A(x² + 1) + (Bx + C)x", "x = 0: A = 2. x² terms: 0 = A + B, so B = −2. x terms: 0 = C.", "∫ (2/x − 2x/(x² + 1)) dx = " + M("2ln|x| - ln(x^2 + 1) + C")]) },
+    { t: "Divide first when the top is too big", h: "<p>" + II("x^3/(x^2 - 1)") + ": degree 3 over degree 2.</p>" +
+      steps(["Divide: x³ = x(x² − 1) + x, so x³/(x² − 1) = x + x/(x² − 1)", "x/(x² − 1) is a u-sub (u = x² − 1): (1/2) ln|x² − 1|", "= " + M("x^2/2 + ln|x^2 - 1|/2 + C")]) +
+      rule("Before setting up partial fractions, check for a u-sub. x/(x² − 1) works either way, but the u-sub is one line.") }
+  ],
+  probs: [
+    { k: "i", q: "1/((x - 1)(x + 2))", type: "antideriv", ans: "(1/3)ln|x - 1| - (1/3)ln|x + 2| + C", hint: "1 = A(x + 2) + B(x − 1). Plug in x = 1 and x = −2.", sol: ["1 = A(x + 2) + B(x − 1)", "x = 1: 1 = 3A, A = 1/3. x = −2: 1 = −3B, B = −1/3", "(1/3) ln|x − 1| − (1/3) ln|x + 2| + C"] },
+    { k: "i", q: "(x + 7)/(x^2 - x - 6)", type: "antideriv", ans: "2ln|x - 3| - ln|x + 2| + C", hint: "Factor the bottom: (x − 3)(x + 2).", sol: ["x + 7 = A(x + 2) + B(x − 3)", "x = 3: 10 = 5A, A = 2. x = −2: 5 = −5B, B = −1", "2 ln|x − 3| − ln|x + 2| + C"] },
+    { k: "i", q: "(5x - 4)/(x^2 - 2x)", type: "antideriv", ans: "2ln|x| + 3ln|x - 2| + C", hint: "x² − 2x = x(x − 2).", sol: ["5x − 4 = A(x − 2) + Bx", "x = 0: −4 = −2A, A = 2. x = 2: 6 = 2B, B = 3", "2 ln|x| + 3 ln|x − 2| + C"] },
+    { k: "txt", text: "Which is the right setup for " + M("(3x + 1)/((x - 2)(x + 1)^2)") + "?", type: "choice", opts: ["A/(x − 2) + B/(x + 1) + C/(x + 1)²", "A/(x − 2) + B/(x + 1)²", "A/(x − 2) + (Bx + C)/(x + 1)²"], ans: 0, sol: ["A repeated factor (x + 1)² needs a piece for each power: B/(x + 1) and C/(x + 1)².", "(Bx + C) tops are only for quadratics that won’t factor."] },
+    { k: "i", q: "1/(x(x - 1)^2)", type: "antideriv", ans: "ln|x| - ln|x - 1| - 1/(x - 1) + C", hint: "A/x + B/(x − 1) + C/(x − 1)². Match x² terms for B.", sol: ["1 = A(x − 1)² + Bx(x − 1) + Cx", "x = 0: A = 1. x = 1: C = 1. x² terms: 0 = A + B, B = −1", "∫ 1/(x − 1)² dx = −1/(x − 1)", "ln|x| − ln|x − 1| − 1/(x − 1) + C"] },
+    { k: "i", q: "2/(x(x^2 + 1))", type: "antideriv", ans: "2ln|x| - ln(x^2 + 1) + C", hint: "A/x + (Bx + C)/(x² + 1).", sol: ["2 = A(x² + 1) + (Bx + C)x", "x = 0: A = 2. x²: 0 = A + B, B = −2. x: C = 0", "∫ (2/x − 2x/(x² + 1)) dx", "2 ln|x| − ln(x² + 1) + C"] },
+    { k: "i", q: "(x^2 + 1)/(x^2 - 1)", type: "antideriv", ans: "x + ln|x - 1| - ln|x + 1| + C", hint: "Same degree on top and bottom: divide first.", sol: ["Divide: (x² + 1)/(x² − 1) = 1 + 2/(x² − 1)", "2/((x − 1)(x + 1)) = A/(x − 1) + B/(x + 1): x = 1 gives A = 1, x = −1 gives B = −1", "x + ln|x − 1| − ln|x + 1| + C"] },
+    { k: "i", q: "x^3/(x^2 - 1)", type: "antideriv", ans: "x^2/2 + ln|x^2 - 1|/2 + C", hint: "Divide first, then the leftover is a u-sub.", sol: ["x³/(x² − 1) = x + x/(x² − 1)", "u = x² − 1, du = 2x dx: ∫ x/(x² − 1) dx = (1/2) ln|x² − 1|", "x²/2 + (1/2) ln|x² − 1| + C"] },
+    { k: "di", a: "2", b: "3", q: "1/(x^2 - 1)", type: "number", ans: "ln(3/2)/2", hint: "1/(x² − 1) = (1/2)/(x − 1) − (1/2)/(x + 1).", sol: ["Antiderivative: (1/2) ln|x − 1| − (1/2) ln|x + 1|", "At 3: (1/2)(ln 2 − ln 4) = (1/2) ln(1/2)", "At 2: (1/2)(ln 1 − ln 3) = −(1/2) ln 3", "(1/2)(ln(1/2) + ln 3) = (1/2) ln(3/2)"] }
+  ]
+},
+/* ================= D6 ================= */
+{ id: "D6", block: "D", date: "2026-11-22", title: "Choosing a technique + Block D quiz", test: "Timed quiz",
+  topics: ["Naming the technique before solving", "Timed mixed quiz"],
+  links: [["Paul: Integration Strategy", P2 + "IntegrationStrategy.aspx"]],
+  parts: [
+    { t: "Name it before you start", h: "<p>On the exam, nobody tells you which section a problem is from. Run down this list and stop at the first yes:</p>" +
+      steps(["<b>Simplify.</b> Split a fraction, multiply out, use an identity (D1).",
+        "<b>Is it in the table?</b> Powers, eˣ, sin, cos, sec², 1/x, 1/(1 + x²).",
+        "<b>u-sub:</b> is there a function and (a multiple of) its derivative? (B6)",
+        "<b>A product of two different types?</b> Parts, u by LIATE (D2).",
+        "<b>Powers of trig functions?</b> Save one, or half-angle (D3).",
+        "<b>√(a² − x²), √(a² + x²), √(x² − a²)?</b> Trig sub (D4).",
+        "<b>A fraction of polynomials?</b> Divide if needed, then partial fractions (D5)."]) },
+    { t: "Practice naming", h: tbl(["Integral", "Technique", "Why"], [
+        [II("x e^(x^2)"), "u-sub", "u = x², and x dx is there"],
+        [II("x e^x"), "Parts", "x and eˣ are different types"],
+        [II("sin(x)^2 cos(x)"), "u-sub", "u = sin x, du = cos x dx"],
+        [II("sin(x)^2"), "Half-angle", "an even power, nothing to save"],
+        [II("1/(x^2 - 4)"), "Partial fractions", "x² − 4 = (x − 2)(x + 2)"],
+        [II("1/(x^2 + 4)"), "arctan", "won’t factor; it’s in the table"],
+        [II("x/(x^2 + 4)"), "u-sub", "u = x² + 4 gives a ln"],
+        [II("sqrt(4 - x^2)"), "Trig sub", "√(a² − x²), x = 2 sin θ"],
+        [II("ln(x)/x"), "u-sub", "u = ln x, du = dx/x"]
+      ]) + rule("Look at the last three rows of x² + 4 and x² − 4: one symbol changes the technique. Read slowly.") },
+    { t: "Before the quiz", h: "<p>8 random problems from all of Block D, 30 minutes, no notes. Every miss goes to your mistake log. HW 8.1–8.6 and 8.9 are all due <b>Mon Dec 7</b>, the night before Exam 3.</p>" }
+  ],
+  probs: [
+    { k: "txt", text: "Which technique fits " + II("x e^(x^2)") + " best?", type: "choice", opts: ["u-substitution", "Integration by parts", "A trig identity first", "Trig substitution", "Partial fractions"], ans: 0, sol: ["u = x², du = 2x dx, and x dx is right there.", "(1/2)∫ eᵘ du = e^(x²)/2 + C"] },
+    { k: "txt", text: "Which technique fits " + II("x^2 ln(x)") + " best?", type: "choice", opts: ["u-substitution", "Integration by parts", "A trig identity first", "Trig substitution", "Partial fractions"], ans: 1, sol: ["A product of two types (algebraic and log), and ln x isn’t the derivative of x².", "Parts with u = ln x (L comes first in LIATE)."] },
+    { k: "txt", text: "Which technique fits " + II("1/(x^2 - 9)") + " best?", type: "choice", opts: ["u-substitution", "Integration by parts", "A trig identity first", "Trig substitution", "Partial fractions"], ans: 4, sol: ["x² − 9 = (x − 3)(x + 3) factors, so split into A/(x − 3) + B/(x + 3)."] },
+    { k: "txt", text: "Which technique fits " + II("sqrt(25 - x^2)") + " best?", type: "choice", opts: ["u-substitution", "Integration by parts", "A trig identity first", "Trig substitution", "Partial fractions"], ans: 3, sol: ["√(a² − x²) with a = 5 and no x outside the root to make a u-sub: x = 5 sin θ."] },
+    { k: "txt", text: "Which technique fits " + II("cos(x)^3") + " best?", type: "choice", opts: ["u-substitution", "Integration by parts", "A trig identity first", "Trig substitution", "Partial fractions"], ans: 2, sol: ["An odd power of cos: save one cos x, turn cos²x into 1 − sin²x, then u = sin x."] },
+    { k: "i", q: "x^2 ln(x)", type: "antideriv", ans: "x^3 ln(x)/3 - x^3/9 + C", hint: "u = ln x, dv = x² dx.", sol: ["u = ln x, du = dx/x; dv = x² dx, v = x³/3", "(x³/3) ln x − ∫ (x³/3)(1/x) dx = (x³/3) ln x − ∫ x²/3 dx", "(x³/3) ln x − x³/9 + C"] },
+    { k: "i", q: "ln(x)/x", type: "antideriv", ans: "ln(x)^2/2 + C", hint: "Not parts: u = ln x.", sol: ["u = ln x, du = dx/x", "∫ u du = u²/2", "(ln x)²/2 + C"] },
+    { k: "i", q: "x/(x^2 + 4)", type: "antideriv", ans: "ln(x^2 + 4)/2 + C", hint: "Not arctan: the x on top makes it a u-sub.", sol: ["u = x² + 4, du = 2x dx, so x dx = du/2", "(1/2) ∫ du/u = (1/2) ln u", "(1/2) ln(x² + 4) + C"] }
+  ],
+  quiz: { minutes: 30, count: 8, pool: [
+    { k: "i", q: "x sin(x)", type: "antideriv", ans: "sin(x) - x cos(x) + C", sol: ["Parts: u = x, du = dx; dv = sin x dx, v = −cos x", "−x cos x + ∫ cos x dx", "−x cos x + sin x + C"] },
+    { k: "i", q: "x e^(3x)", type: "antideriv", ans: "x e^(3x)/3 - e^(3x)/9 + C", sol: ["Parts: u = x, du = dx; dv = e^(3x) dx, v = e^(3x)/3", "x e^(3x)/3 − ∫ e^(3x)/3 dx", "x e^(3x)/3 − e^(3x)/9 + C"] },
+    { k: "i", q: "x^2 cos(x)", type: "antideriv", ans: "x^2 sin(x) + 2x cos(x) - 2sin(x) + C", sol: ["Parts: u = x², dv = cos x dx: x² sin x − ∫ 2x sin x dx", "∫ x sin x dx = −x cos x + sin x (parts again)", "x² sin x − 2(−x cos x + sin x) + C", "x² sin x + 2x cos x − 2 sin x + C"] },
+    { k: "i", q: "ln(x)^2", type: "antideriv", ans: "x ln(x)^2 - 2x ln(x) + 2x + C", sol: ["Parts: u = (ln x)², du = 2 ln x · dx/x; dv = dx, v = x", "x(ln x)² − ∫ 2 ln x dx", "∫ ln x dx = x ln x − x", "x(ln x)² − 2x ln x + 2x + C"] },
+    { k: "i", q: "e^x cos(x)", type: "antideriv", ans: "e^x(sin(x) + cos(x))/2 + C", sol: ["I = eˣ cos x + ∫ eˣ sin x dx  (u = cos x, dv = eˣ dx)", "∫ eˣ sin x dx = eˣ sin x − I  (u = sin x)", "I = eˣ cos x + eˣ sin x − I, so 2I = eˣ(sin x + cos x)", "I = eˣ(sin x + cos x)/2 + C"] },
+    { k: "di", a: "0", b: "pi/2", q: "x cos(x)", type: "number", ans: "pi/2 - 1", sol: ["Antiderivative (parts): x sin x + cos x", "At π/2: (π/2)(1) + 0 = π/2", "At 0: 0 + 1 = 1", "π/2 − 1"] },
+    { k: "i", q: "sin(x)^2", type: "antideriv", ans: "x/2 - sin(2x)/4 + C", sol: ["Half-angle: sin²x = (1 − cos 2x)/2", "∫ 1/2 dx − (1/2)∫ cos 2x dx", "x/2 − sin(2x)/4 + C"] },
+    { k: "i", q: "sin(x)^3 cos(x)^2", type: "antideriv", ans: "cos(x)^5/5 - cos(x)^3/3 + C", sol: ["sin has the odd power: save one sin x", "∫ (1 − cos²x) cos²x sin x dx", "u = cos x, du = −sin x dx: −∫ (u² − u⁴) du = −u³/3 + u⁵/5", "cos⁵x/5 − cos³x/3 + C"] },
+    { k: "i", q: "sec(x)^2 tan(x)^3", type: "antideriv", ans: "tan(x)^4/4 + C", sol: ["u = tan x, du = sec²x dx", "∫ u³ du = u⁴/4", "tan⁴x/4 + C"] },
+    { k: "i", q: "tan(x) sec(x)^3", type: "antideriv", ans: "sec(x)^3/3 + C", sol: ["Write it as sec²x · (sec x tan x)", "u = sec x, du = sec x tan x dx: ∫ u² du = u³/3", "sec³x/3 + C"] },
+    { k: "i", q: "1/sqrt(4 - x^2)", type: "antideriv", ans: "arcsin(x/2) + C", sol: ["The arcsin form ∫ 1/√(a² − x²) dx = arcsin(x/a), with a = 2", "arcsin(x/2) + C"] },
+    { k: "i", q: "1/(x^2 sqrt(4 - x^2))", type: "antideriv", ans: "-sqrt(4 - x^2)/(4x) + C", sol: ["x = 2 sin θ, dx = 2cos θ dθ, √(4 − x²) = 2cos θ", "∫ 2cos θ/(4sin²θ · 2cos θ) dθ = (1/4)∫ csc²θ dθ = −(1/4) cot θ", "Triangle: opposite x, hypotenuse 2, adjacent √(4 − x²): cot θ = √(4 − x²)/x", "−√(4 − x²)/(4x) + C"] },
+    { k: "i", q: "1/(x^2 + 2x + 2)", type: "antideriv", ans: "arctan(x + 1) + C", sol: ["Complete the square: x² + 2x + 2 = (x + 1)² + 1", "u = x + 1: ∫ du/(u² + 1) = arctan u", "arctan(x + 1) + C"] },
+    { k: "i", q: "1/(x^2 - 4)", type: "antideriv", ans: "(1/4)ln|x - 2| - (1/4)ln|x + 2| + C", sol: ["1 = A(x + 2) + B(x − 2)", "x = 2: A = 1/4. x = −2: B = −1/4", "(1/4) ln|x − 2| − (1/4) ln|x + 2| + C"] },
+    { k: "i", q: "(3x + 5)/((x + 1)(x + 3))", type: "antideriv", ans: "ln|x + 1| + 2ln|x + 3| + C", sol: ["3x + 5 = A(x + 3) + B(x + 1)", "x = −1: 2 = 2A, A = 1. x = −3: −4 = −2B, B = 2", "ln|x + 1| + 2 ln|x + 3| + C"] },
+    { k: "i", q: "(x^2 + x + 1)/x", type: "antideriv", ans: "x^2/2 + x + ln|x| + C", sol: ["Split: x + 1 + 1/x", "x²/2 + x + ln|x| + C"] },
+    { k: "i", q: "x/(x^2 + 1)^2", type: "antideriv", ans: "-1/(2(x^2 + 1)) + C", sol: ["u = x² + 1, du = 2x dx, so x dx = du/2", "(1/2)∫ u^(−2) du = −1/(2u)", "−1/(2(x² + 1)) + C"] }
+  ] }
+},
 /* ================= Block E ================= */
-{ id: "E1", block: "E", date: "2026-11-24", title: "Limits and limits at infinity", test: "Problem set", topics: ["What a limit means", "Dividing by the highest power"], links: [["Paul: The Limit", P1 + "TheLimit.aspx"], ["Paul: Limits at Infinity I", P1 + "LimitsAtInfinityI.aspx"], ["Khan: Limits & continuity", KA + "cs1-limits-and-continuity"]] },
-{ id: "E2", block: "E", date: "2026-11-29", title: "L’Hôpital’s rule", test: "Problem set", topics: ["0/0 and ∞/∞ forms", "Rewriting other indeterminate forms"], links: [["Paul: L’Hospital’s Rule", P1 + "LHospitalsRule.aspx"]] },
-{ id: "E3", block: "E", date: "2026-12-01", title: "Improper integrals", test: "Problem set", topics: ["Infinite limits of integration", "Converge vs. diverge", "Comparison test"], links: [["Paul: Improper Integrals", P2 + "ImproperIntegrals.aspx"], ["Paul: Comparison Test", P2 + "ImproperIntegralsCompTest.aspx"]] },
-{ id: "E4", block: "E", date: "2026-12-05", title: "Exam 3 practice test", test: "Practice exam", star: true, topics: ["Everything on Exam 3: 8.1–8.6 and 8.9 (not 8.8)", "Name the technique before you start each problem", "Sunday–Monday: redo misses, finish HW before Mon Dec 7", "Exam 3 is Tue Dec 8, 3:30 PM"], links: [["Paul: Integration Strategy", P2 + "IntegrationStrategy.aspx"], ["Paul: Calc II practice problems", "https://tutorial.math.lamar.edu/Problems/CalcII/IntTechIntro.aspx"]] },
+/* ================= E1 ================= */
+{ id: "E1", block: "E", date: "2026-11-24", title: "Limits and limits at infinity", test: "Problem set",
+  topics: ["What a limit means", "0/0: factor or use the conjugate", "Dividing by the highest power", "Limits of eˣ, ln x and arctan x"],
+  links: [["Paul: The Limit", P1 + "TheLimit.aspx"], ["Paul: Limits at Infinity I", P1 + "LimitsAtInfinityI.aspx"], ["Khan: Limits & continuity", KA + "cs1-limits-and-continuity"]],
+  parts: [
+    { t: "Why limits are back", h: "<p>An improper integral (E3) is a limit: " + DX("1", "∞", "1/x^2") + " means " + LX("<i>b</i>→∞", DI("1", "b", "1/x^2")) + ". So before 8.9 you need to be quick at limits, especially as something goes to ∞.</p>" +
+      rule("A limit asks what f(x) gets close to, not what f(x) equals. Plug in first. If you get a number, that’s it.") },
+    { t: "0/0 means more work", h: "<p>Plugging in and getting 0/0 tells you nothing yet. Simplify, then plug in again.</p>" +
+      steps(["<b>Factor and cancel:</b> " + LX("<i>x</i>→2", FRC(MI("x^2 - 4"), MI("x - 2"))) + " = " + LX("<i>x</i>→2", "(" + MI("x + 2") + ")") + " = 4",
+        "<b>Conjugate</b> (for roots): " + LX("<i>x</i>→0", FRC(MI("sqrt(x + 9) - 3"), "<i>x</i>")) + ". Multiply top and bottom by √(x + 9) + 3. The top becomes (x + 9) − 9 = x, which cancels: 1/(√(x + 9) + 3) → 1/6"]) +
+      "<p>In E2 you’ll get a third way: L’Hôpital’s rule.</p>" },
+    { t: "Limits at infinity: divide by the highest power", h: "<p>For a fraction of polynomials as x → ∞, divide every term by the highest power of x on the bottom. Anything like 1/x or 5/x² goes to 0.</p>" +
+      steps([LX("<i>x</i>→∞", FRC(MI("3x^2 + 1"), MI("5x^2 - x"))) + ": divide by x²", "= (3 + 1/x²)/(5 − 1/x) → (3 + 0)/(5 − 0) = 3/5"]) +
+      tbl(["Degrees", "Limit as x → ∞", "Example"], [["Top < bottom", "0", "(4x + 7)/(x² + 1) → 0"], ["Top = bottom", "ratio of the leading numbers", "(3x² + 1)/(5x² − x) → 3/5"], ["Top > bottom", "∞ or −∞ (no limit)", "(2x³ − x)/(x² + 5) → ∞"]]) },
+    { t: "eˣ, ln x and arctan x", h: tbl(["As x → ∞", "Goes to"], [
+        ["eˣ", "∞"], ["e^(−x) = 1/eˣ", "0"], ["ln x", "∞ (slowly)"], ["1/xᵖ, p > 0", "0"], ["arctan x", "π/2"], ["as x → −∞: arctan x", "−π/2"]
+      ]) +
+      "<p><b>Who wins:</b> ln x grows slower than any power of x, and any power of x grows slower than eˣ. So x/eˣ → 0 and ln x / x → 0. (E2 proves these.)</p>" +
+      steps(["The kind of limit you’ll see in 8.9: " + LX("<i>b</i>→∞", "(1 − <i>e</i><sup>−2<i>b</i></sup>)/2"), "e^(−2b) → 0, so the limit is (1 − 0)/2 = 1/2"]) }
+  ],
+  probs: [
+    { k: "txt", text: "Find " + LX("<i>x</i>→2", FRC(MI("x^2 - 4"), MI("x - 2"))) + ".", type: "number", ans: "4", hint: "0/0. Factor the top.", sol: ["Plugging in gives 0/0.", "(x − 2)(x + 2)/(x − 2) = x + 2", "x → 2: 4"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→3", FRC(MI("x^2 - 9"), MI("x^2 - 2x - 3"))) + ".", type: "number", ans: "3/2", hint: "Factor top and bottom. Both have an (x − 3).", sol: ["(x − 3)(x + 3) / ((x − 3)(x + 1)) = (x + 3)/(x + 1)", "x → 3: 6/4 = 3/2"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→0", FRC(MI("sqrt(x + 9) - 3"), "<i>x</i>")) + ".", type: "number", ans: "1/6", hint: "Multiply top and bottom by √(x + 9) + 3.", sol: ["Top × conjugate: (x + 9) − 9 = x", "x / (x(√(x + 9) + 3)) = 1/(√(x + 9) + 3)", "x → 0: 1/(3 + 3) = 1/6"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→∞", FRC(MI("3x^2 + 1"), MI("5x^2 - x"))) + ".", type: "number", ans: "3/5", hint: "Same degree: divide everything by x².", sol: ["Divide by x²: (3 + 1/x²)/(5 − 1/x)", "→ 3/5"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→∞", FRC(MI("4x + 7"), MI("x^2 + 1"))) + ".", type: "number", ans: "0", hint: "The bottom has the higher degree.", sol: ["Divide by x²: (4/x + 7/x²)/(1 + 1/x²)", "→ 0/1 = 0"] },
+    { k: "txt", text: "What is " + LX("<i>x</i>→∞", FRC(MI("2x^3 - x"), MI("x^2 + 5"))) + "?", type: "choice", opts: ["0", "2", "∞", "−∞"], ans: 2, sol: ["The top has the higher degree, so there’s no finite limit.", "Divide by x²: (2x − 1/x)/(1 + 5/x²) ≈ 2x, which goes to ∞."] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→∞", FRC(MI("sqrt(x^2 + 1)"), "<i>x</i>")) + ".", type: "number", ans: "1", hint: "Bring the x inside the root as x².", sol: ["For x > 0, √(x² + 1)/x = √((x² + 1)/x²) = √(1 + 1/x²)", "→ √1 = 1"] },
+    { k: "txt", text: "Find " + LX("<i>b</i>→∞", "(1 − <i>e</i><sup>−2<i>b</i></sup>)/2") + ".", type: "number", ans: "1/2", hint: "e^(−2b) = 1/e^(2b). What does that do as b grows?", sol: ["e^(−2b) = 1/e^(2b) → 0", "(1 − 0)/2 = 1/2"] },
+    { k: "txt", text: "Find " + LX("<i>b</i>→∞", "arctan <i>b</i>") + ".", type: "number", ans: "pi/2", hint: "The angle whose tangent is huge.", sol: ["tan θ → ∞ as θ → π/2 from below", "So arctan b → π/2"] }
+  ]
+},
+/* ================= E2 ================= */
+{ id: "E2", block: "E", date: "2026-11-29", title: "L’Hôpital’s rule", test: "Problem set",
+  topics: ["0/0 and ∞/∞ forms", "Check the form first", "Rewriting 0 · ∞ and ∞ − ∞", "Exponent forms: take the log"],
+  links: [["Paul: L’Hospital’s Rule", P1 + "LHospitalsRule.aspx"]],
+  parts: [
+    { t: "The rule", h: rule("If plugging in gives 0/0 or ∞/∞, then " + LX("", FRC("<i>f</i>(<i>x</i>)", "<i>g</i>(<i>x</i>)")) + " = " + LX("", FRC("<i>f</i>′(<i>x</i>)", "<i>g</i>′(<i>x</i>)")) + ".") +
+      "<p>Differentiate the top and the bottom <b>separately</b>. This is not the quotient rule.</p>" +
+      steps([LX("<i>x</i>→0", FRC("sin <i>x</i>", "<i>x</i>")) + ": plugging in gives 0/0", "Differentiate each: cos x / 1", "x → 0: cos 0 = 1"]) },
+    { t: "Use it again if you need to", h: steps([LX("<i>x</i>→0", FRC(MI("e^x - 1 - x"), MI("x^2"))) + ": 0/0", "→ (eˣ − 1)/(2x): still 0/0", "→ eˣ/2: plug in, 1/2"]) +
+      steps([LX("<i>x</i>→∞", FRC("<i>x</i><sup>2</sup>", "<i>e</i><sup><i>x</i></sup>")) + ": ∞/∞", "→ 2x/eˣ: still ∞/∞", "→ 2/eˣ → 0"]) +
+      rule("Check the form before every round. The moment it isn’t 0/0 or ∞/∞, stop and plug in.") },
+    { t: "Check the form first", h: "<p>" + LX("<i>x</i>→0", FRC(MI("x + 1"), MI("x + 2"))) + " is just 1/2 by plugging in. L’Hôpital would give 1/1 = 1, which is wrong, because 1/2 isn’t 0/0.</p>" +
+      rule("L’Hôpital only works on 0/0 and ∞/∞. Anything else: plug in.") },
+    { t: "0 · ∞ and ∞ − ∞: make a fraction", h: "<p><b>0 · ∞:</b> move one factor to the bottom as 1/(it).</p>" +
+      steps([LX("<i>x</i>→0<sup>+</sup>", "<i>x</i> ln <i>x</i>") + " is 0 · (−∞)", "Rewrite: ln x / (1/x), which is −∞/∞", "→ (1/x)/(−1/x²) = −x → 0"]) +
+      "<p><b>∞ − ∞:</b> combine into one fraction, usually with a common denominator, then check the form.</p>" +
+      "<p>One you’ll need in 8.9: " + LX("<i>b</i>→∞", "<i>b</i><i>e</i><sup>−<i>b</i></sup>") + " = " + LX("<i>b</i>→∞", FRC("<i>b</i>", "<i>e</i><sup><i>b</i></sup>")) + " → 1/eᵇ → 0.</p>" },
+    { t: "Powers like 1^∞: take the log", h: "<p>For a limit of f(x)^g(x) that looks like 1^∞, 0⁰ or ∞⁰, call it y and find the limit of ln y instead.</p>" +
+      steps(["y = (1 + 1/x)ˣ as x → ∞ (looks like 1^∞)", "ln y = x ln(1 + 1/x) = ln(1 + 1/x)/(1/x): that’s 0/0", "L’Hôpital: [(−1/x²)/(1 + 1/x)] / (−1/x²) = 1/(1 + 1/x) → 1", "ln y → 1, so y → e¹ = e"]) +
+      rule("Last step every time: undo the log. If ln y → L, then y → e^L.") }
+  ],
+  probs: [
+    { k: "txt", text: "Find " + LX("<i>x</i>→0", FRC("sin 3<i>x</i>", "<i>x</i>")) + ".", type: "number", ans: "3", hint: "0/0. The derivative of sin 3x is 3cos 3x.", sol: ["0/0, so L’Hôpital: 3cos(3x)/1", "x → 0: 3"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→0", FRC(MI("e^(2x) - 1"), "<i>x</i>")) + ".", type: "number", ans: "2", hint: "0/0. Differentiate top and bottom.", sol: ["0/0, so L’Hôpital: 2e^(2x)/1", "x → 0: 2"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→1", FRC("ln <i>x</i>", MI("x - 1"))) + ".", type: "number", ans: "1", hint: "ln 1 = 0, so it’s 0/0.", sol: ["0/0, so L’Hôpital: (1/x)/1", "x → 1: 1"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→0", FRC(MI("1 - cos(x)"), MI("x^2"))) + ".", type: "number", ans: "1/2", hint: "You’ll need L’Hôpital twice.", sol: ["0/0: → sin x/(2x)", "Still 0/0: → cos x/2", "x → 0: 1/2"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→∞", FRC("ln <i>x</i>", "<i>x</i>")) + ".", type: "number", ans: "0", hint: "∞/∞.", sol: ["∞/∞, so L’Hôpital: (1/x)/1 = 1/x", "→ 0"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→∞", FRC(MI("3x^2 + x"), MI("2x^2 - 5"))) + ".", type: "number", ans: "3/2", hint: "∞/∞. Twice, or divide by x² like in E1.", sol: ["∞/∞: → (6x + 1)/(4x)", "Still ∞/∞: → 6/4", "= 3/2 (dividing by x² gives the same thing)"] },
+    { k: "txt", text: "Can you use L’Hôpital’s rule on " + LX("<i>x</i>→0", FRC(MI("x + 1"), MI("x + 2"))) + "?", type: "choice", opts: ["No: plugging in gives 1/2, which isn’t 0/0 or ∞/∞", "Yes, and the answer is 1", "Yes, and the answer is 1/2"], ans: 0, sol: ["Plugging in gives 1/2, a number. That’s the limit.", "L’Hôpital would give 1, which is wrong."] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→∞", "<i>x</i> sin(1/<i>x</i>)") + ".", type: "number", ans: "1", hint: "∞ · 0. Write it as sin(1/x) / (1/x).", sol: ["Rewrite: sin(1/x)/(1/x), which is 0/0", "L’Hôpital: [cos(1/x)(−1/x²)] / (−1/x²) = cos(1/x)", "→ cos 0 = 1"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→∞", "(1 + 2/<i>x</i>)<sup><i>x</i></sup>") + ".", type: "number", ans: "e^2", hint: "Take the log: ln y = x ln(1 + 2/x).", sol: ["ln y = ln(1 + 2/x)/(1/x): 0/0", "L’Hôpital: [(−2/x²)/(1 + 2/x)] / (−1/x²) = 2/(1 + 2/x) → 2", "ln y → 2, so y → e²"] }
+  ]
+},
+/* ================= E3 ================= */
+{ id: "E3", block: "E", date: "2026-12-01", title: "Improper integrals", test: "Problem set", star: true,
+  topics: ["Infinite limits of integration", "Converge vs. diverge, and the p-test", "Integrands that blow up", "Comparison test"],
+  links: [["Paul: Improper Integrals", P2 + "ImproperIntegrals.aspx"], ["Paul: Comparison Test", P2 + "ImproperIntegralsCompTest.aspx"]],
+  parts: [
+    { t: "An integral to infinity is a limit", h: rule(DXH("<i>a</i>", "∞", "<i>f</i>(<i>x</i>)") + " = " + LX("<i>b</i>→∞", DIH("a", "b", "<i>f</i>(<i>x</i>)"))) +
+      "<p>If the limit is a number, the integral <b>converges</b> to it. If it’s ∞, −∞ or doesn’t exist, the integral <b>diverges</b>.</p>" +
+      steps([DX("1", "∞", "1/x^2") + ": " + DI("1", "b", "1/x^2") + " = −1/b + 1", "b → ∞: 0 + 1 = 1. Converges to 1."]) +
+      steps([DX("1", "∞", "1/x") + ": " + DI("1", "b", "1/x") + " = ln b", "b → ∞: ln b → ∞. Diverges."]) +
+      "<p>The area under 1/x² is finite, but the area under 1/x isn’t, even though both curves go to 0.</p>" },
+    { t: "The p-test: memorize this one", h: tbl(["Integral", "Converges when", "Diverges when"], [
+        [DXH("1", "∞", FRC("1", "<i>x</i><sup><i>p</i></sup>")), "p > 1 (to 1/(p − 1))", "p ≤ 1"],
+        [DXH("0", "1", FRC("1", "<i>x</i><sup><i>p</i></sup>")), "p < 1", "p ≥ 1"]
+      ]) + rule("To infinity, the power has to be big (the curve has to drop fast). Near 0, it has to be small (the spike has to be thin). p = 1 diverges both ways.") },
+    { t: "Exponentials and parts", h: steps([DX("0", "∞", "e^(-2x)") + " = " + LX("<i>b</i>→∞", "(−<i>e</i><sup>−2<i>b</i></sup>/2 + 1/2)") + " = 1/2"]) +
+      steps([DX("0", "∞", "x e^(-x)") + ": parts gives −xe^(−x) − e^(−x)", "From 0 to b: (−be^(−b) − e^(−b)) − (0 − 1)", "be^(−b) → 0 (L’Hôpital, E2) and e^(−b) → 0", "= 1. Converges."]) },
+    { t: "Both ends infinite: split it", h: "<p>Split at any convenient point (0 is usual). <b>Both</b> halves have to converge.</p>" +
+      steps([DX("−∞", "∞", "1/(1 + x^2)") + " = " + DX("−∞", "0", "1/(1 + x^2)") + " + " + DX("0", "∞", "1/(1 + x^2)"), "Right half: arctan b − arctan 0 → π/2", "Left half: arctan 0 − arctan a, with a → −∞ → 0 − (−π/2) = π/2", "Total: π"]) },
+    { t: "When the integrand blows up", h: "<p>If f goes to ∞ at an endpoint, take a limit there instead:</p>" +
+      steps([DI("0", "4", "1/sqrt(x)") + ": 1/√x blows up at 0", "= " + LX("<i>a</i>→0<sup>+</sup>", "2√<i>x</i> |<sub><i>a</i></sub><sup>4</sup>") + " = 4 − 0 = 4. Converges."]) +
+      "<p><b>The trap:</b> a blow-up in the middle. " + DI("-1", "1", "1/x^2") + " looks like (−1/x) from −1 to 1 = −2, but that’s wrong: a positive function can’t have a negative area. Split at 0: " + DI("0", "1", "1/x^2") + " diverges (p = 2 ≥ 1), so the whole thing diverges.</p>" +
+      rule("Before you plug in limits, check the integrand is defined everywhere between them.") },
+    { t: "Comparison test", h: "<p>When you can’t integrate it, compare it to something you can. Suppose 0 ≤ f(x) ≤ g(x):</p>" +
+      tbl(["If", "then"], [["∫ g converges (the bigger one)", "∫ f converges"], ["∫ f diverges (the smaller one)", "∫ g diverges"]]) +
+      steps([DX("1", "∞", "1/(x^2 + 1)") + ": 1/(x² + 1) < 1/x², and " + DX("1", "∞", "1/x^2") + " converges, so this converges",
+        DX("1", "∞", "(2 + cos(x))/x") + ": (2 + cos x)/x ≥ 1/x, and " + DX("1", "∞", "1/x") + " diverges, so this diverges",
+        DX("1", "∞", "e^(-x^2)") + ": for x ≥ 1, x² ≥ x, so e^(−x²) ≤ e^(−x), which converges"]) +
+      rule("Smaller than convergent: converges. Bigger than divergent: diverges. The other two combinations tell you nothing.") }
+  ],
+  probs: [
+    { k: "txt", text: "Evaluate " + DX("1", "∞", "1/x^3") + ".", type: "number", ans: "1/2", hint: "Antiderivative −1/(2x²). Let b → ∞.", sol: [DI("1", "b", "1/x^3") + " = −1/(2b²) + 1/2", "b → ∞: 1/2"] },
+    { k: "txt", text: "Evaluate " + DX("0", "∞", "e^(-3x)") + ".", type: "number", ans: "1/3", hint: "Antiderivative −e^(−3x)/3.", sol: ["From 0 to b: −e^(−3b)/3 + 1/3", "e^(−3b) → 0, so the integral is 1/3"] },
+    { k: "txt", text: "Does " + DX("1", "∞", "1/sqrt(x)") + " converge?", type: "choice", opts: ["Converges to 2", "Converges to 1/2", "Diverges"], ans: 2, sol: ["p-test: 1/√x = 1/x^(1/2), and p = 1/2 ≤ 1.", "Directly: 2√b − 2 → ∞. Diverges."] },
+    { k: "txt", text: "Evaluate " + DX("0", "∞", "x e^(-2x)") + ".", type: "number", ans: "1/4", hint: "Parts: u = x, dv = e^(−2x) dx. You’ll need b e^(−2b) → 0.", sol: ["Parts: −x e^(−2x)/2 − e^(−2x)/4", "At b: −b e^(−2b)/2 − e^(−2b)/4 → 0 (L’Hôpital on b/e^(2b))", "At 0: 0 − 1/4", "0 − (−1/4) = 1/4"] },
+    { k: "txt", text: "Evaluate " + DX("−∞", "∞", "1/(1 + x^2)") + ".", type: "number", ans: "pi", hint: "Split at 0. Each half is an arctan limit.", sol: ["Right half: arctan b − 0 → π/2", "Left half: 0 − arctan a, a → −∞ → π/2", "π/2 + π/2 = π"] },
+    { k: "txt", text: "Evaluate " + DI("0", "9", "1/sqrt(x)") + ".", type: "number", ans: "6", hint: "It blows up at 0. Antiderivative 2√x.", sol: ["Limit as a → 0⁺ of 2√x from a to 9", "2·3 − 2√a → 6"] },
+    { k: "txt", text: "Evaluate " + DI("0", "1", "ln(x)") + ".", type: "number", ans: "-1", hint: "Antiderivative x ln x − x. At 0 you need x ln x → 0 (E2).", sol: ["Antiderivative (parts): x ln x − x", "At 1: 0 − 1 = −1", "As a → 0⁺: a ln a − a → 0 − 0 = 0 (L’Hôpital)", "−1 − 0 = −1"] },
+    { k: "txt", text: "Does " + DI("0", "2", "1/(x - 1)^2") + " converge?", type: "choice", opts: ["Converges to −2", "Diverges", "Converges to 0"], ans: 1, sol: ["1/(x − 1)² blows up at x = 1, inside [0, 2]. Split there.", "From 1 to 2: −1/(x − 1) from a to 2, with a → 1⁺, is −1 + 1/(a − 1) → ∞. Diverges.", "(Plugging in blindly gives −2, which can’t be right: the function is never negative.)"] },
+    { k: "txt", text: "Evaluate " + DX("1", "∞", "1/(x^2 + x)") + ".", type: "number", ans: "ln(2)", hint: "Partial fractions: 1/(x(x + 1)) = 1/x − 1/(x + 1).", sol: ["1/x − 1/(x + 1) integrates to ln|x| − ln|x + 1| = ln(x/(x + 1))", "At b: ln(b/(b + 1)) → ln 1 = 0", "At 1: ln(1/2)", "0 − ln(1/2) = ln 2"] },
+    { k: "txt", text: "Evaluate " + DX("2", "∞", "1/(x ln(x)^2)") + ".", type: "number", ans: "1/ln(2)", hint: "u = ln x, du = dx/x.", sol: ["u = ln x: ∫ du/u² = −1/u = −1/ln x", "At b: −1/ln b → 0", "At 2: −1/ln 2", "0 − (−1/ln 2) = 1/ln 2"] },
+    { k: "txt", text: "What does the comparison test say about " + DX("1", "∞", "1/(x^3 + 5)") + "?", type: "choice", opts: ["Converges: it’s smaller than 1/x³, which converges", "Diverges: it’s bigger than 1/x, which diverges", "Nothing: it’s bigger than 1/x³"], ans: 0, sol: ["x³ + 5 > x³, so 1/(x³ + 5) < 1/x³.", "∫ 1/x³ from 1 to ∞ converges (p = 3 > 1), so the smaller one converges too."] }
+  ]
+},
+/* ================= E4: Exam 3 practice test ================= */
+{ id: "E4", block: "E", date: "2026-12-05", title: "Exam 3 practice test", test: "Practice exam", star: true,
+  topics: ["Everything on Exam 3: 8.1–8.6 and 8.9 (not 8.8)", "Name the technique before you start each problem", "Sunday–Monday: redo misses, finish HW before Mon Dec 7", "Exam 3 is Tue Dec 8, 3:30 PM"],
+  links: [["Paul: Integration Strategy", P2 + "IntegrationStrategy.aspx"], ["Paul: Calc II practice problems", "https://tutorial.math.lamar.edu/Problems/CalcII/IntTechIntro.aspx"]],
+  parts: [
+    { t: "What’s on Exam 3", h: "<p>Exam 3 is <b>Tue Dec 8 at 3:30 PM</b> and covers 8.1–8.6 and 8.9. Numerical integration (8.8) isn’t on it. Here’s every skill and where you learned it. If a row makes you nervous, reread that session first.</p>" +
+      tbl(["Section", "Skill", "Review"], [
+        ["8.1", "Splitting fractions, long division, completing the square, identities", '<a href="#/s/D1">D1</a>'],
+        ["8.2", "Integration by parts (LIATE, twice, the loop)", '<a href="#/s/D2">D2</a>'],
+        ["8.3", "Powers of sin and cos, tan and sec", '<a href="#/s/D3">D3</a>'],
+        ["8.4", "Trig substitution and the triangle", '<a href="#/s/D4">D4</a>'],
+        ["8.5", "Partial fractions", '<a href="#/s/D5">D5</a>'],
+        ["8.6", "Choosing a technique", '<a href="#/s/D6">D6</a>'],
+        ["8.9", "Improper integrals, p-test, comparison (with limits and L’Hôpital)", '<a href="#/s/E1">E1</a>, <a href="#/s/E2">E2</a>, <a href="#/s/E3">E3</a>']
+      ]) },
+    { t: "Formulas to write from memory", h: tbl(["What", "Formula"], [
+        ["Parts", "∫ u dv = uv − ∫ v du, u by LIATE"],
+        ["Half-angle", "sin²x = (1 − cos 2x)/2, cos²x = (1 + cos 2x)/2"],
+        ["Pythagorean", "sin²x + cos²x = 1, 1 + tan²x = sec²x"],
+        ["tan and sec", "∫ tan x dx = ln|sec x| + C, ∫ sec x dx = ln|sec x + tan x| + C"],
+        ["Inverse trig", "∫ 1/(a² + x²) dx = (1/a) arctan(x/a) + C, ∫ 1/√(a² − x²) dx = arcsin(x/a) + C"],
+        ["Trig sub", "√(a² − x²): a sin θ. √(a² + x²): a tan θ. √(x² − a²): a sec θ."],
+        ["Partial fractions", "A/(x − a); repeated: A/(x − a) + B/(x − a)²; x² + c: (Bx + C)/(x² + c)"],
+        ["p-test", "∫ from 1 to ∞ of 1/xᵖ converges only when p > 1"]
+      ]) + "<p>Cover the right column and write each one. Repeat until all eight come out clean.</p>" },
+    { t: "How to take the practice test", h: steps([
+        "Do it in one sitting, like the real thing: phone in another room, no notes, no hints.",
+        "For every problem, <b>name the technique first</b> and write it in the margin. Most lost points in Chapter 8 come from picking the wrong one.",
+        "Skim every problem and do the ones you know first.",
+        "If one stalls you for 3 minutes, skip it and come back.",
+        "Every miss goes to your mistake log. Sunday and Monday, redo them there, then finish any HW left before the Mon Dec 7 deadline."
+      ]) + rule("Aim for 80%. If you’re under that, the mistake log tells you exactly which sessions to reread.") },
+    { t: "Exam-day plan", h: "<p><b>Monday night:</b> HW done, mistakes redone, then stop. Sleep beats cramming.</p>" +
+      "<p><b>Tuesday, an hour before:</b> one pass through the D3 and D4 flashcards, and write the eight formulas once. Nothing new.</p>" +
+      "<p><b>During the exam:</b></p>" + steps([
+        "Write the formulas on your scratch paper in the first minute.",
+        "Name the technique for every problem before you start it.",
+        "For improper integrals, write the limit (b → ∞) every time. It’s worth points.",
+        "Before you hand it in: +C on every indefinite integral, θ converted back to x, and every partial-fraction answer checked by plugging in one value."
+      ]) }
+  ],
+  probs: [
+    { k: "i", q: "x e^(-x)", type: "antideriv", ans: "-x e^(-x) - e^(-x) + C", hint: "Parts: u = x, dv = e^(−x) dx.", sol: ["u = x, du = dx; dv = e^(−x) dx, v = −e^(−x)", "−x e^(−x) + ∫ e^(−x) dx", "−x e^(−x) − e^(−x) + C"] },
+    { k: "i", q: "sin(x)^2 cos(x)^2", type: "antideriv", ans: "x/8 - sin(4x)/32 + C", hint: "Both even. sin x cos x = (1/2) sin 2x, then half-angle.", sol: ["sin²x cos²x = (sin x cos x)² = (1/4) sin²(2x)", "sin²(2x) = (1 − cos 4x)/2, so the integrand is (1 − cos 4x)/8", "x/8 − sin(4x)/32 + C"] },
+    { k: "i", q: "sqrt(9 - x^2)", type: "antideriv", ans: "(x/2)sqrt(9 - x^2) + (9/2)arcsin(x/3) + C", hint: "x = 3 sin θ, then ∫ 9cos²θ dθ by half-angle.", sol: ["x = 3 sin θ, dx = 3cos θ dθ, √(9 − x²) = 3cos θ", "∫ 9cos²θ dθ = (9/2)(θ + sin θ cos θ)", "θ = arcsin(x/3), sin θ = x/3, cos θ = √(9 − x²)/3", "(9/2) arcsin(x/3) + (x/2)√(9 − x²) + C"] },
+    { k: "i", q: "(x + 1)/(x^2 - 3x + 2)", type: "antideriv", ans: "-2ln|x - 1| + 3ln|x - 2| + C", hint: "x² − 3x + 2 = (x − 1)(x − 2).", sol: ["x + 1 = A(x − 2) + B(x − 1)", "x = 1: 2 = −A, A = −2. x = 2: 3 = B", "−2 ln|x − 1| + 3 ln|x − 2| + C"] },
+    { k: "txt", text: "Evaluate " + DX("1", "∞", "4/x^3") + ".", type: "number", ans: "2", hint: "Antiderivative −2/x².", sol: [DI("1", "b", "4/x^3") + " = −2/b² + 2", "b → ∞: 2"] },
+    { k: "i", q: "1/(x^2 + 8x + 20)", type: "antideriv", ans: "(1/2)arctan((x + 4)/2) + C", hint: "Complete the square: (x + 4)² + 4.", sol: ["x² + 8x + 20 = (x + 4)² + 4", "u = x + 4, a = 2: (1/2) arctan(u/2)", "(1/2) arctan((x + 4)/2) + C"] }
+  ],
+  quiz: { minutes: 50, count: 12, name: "Practice test", blurb: "12 problems drawn from everything on Exam 3. No notes, no hints. Name the technique before you start each one. Type pi for π. Missed problems go to your mistake log.", pool: [
+    { k: "i", q: "x cos(2x)", type: "antideriv", ans: "x sin(2x)/2 + cos(2x)/4 + C", sol: ["Parts: u = x, dv = cos 2x dx, v = sin(2x)/2", "x sin(2x)/2 − ∫ sin(2x)/2 dx", "x sin(2x)/2 + cos(2x)/4 + C"] },
+    { k: "i", q: "x^2 e^(-x)", type: "antideriv", ans: "-e^(-x)(x^2 + 2x + 2) + C", sol: ["Parts: u = x², dv = e^(−x) dx: −x² e^(−x) + ∫ 2x e^(−x) dx", "∫ x e^(−x) dx = −x e^(−x) − e^(−x)", "−x² e^(−x) − 2x e^(−x) − 2e^(−x) + C", "= −e^(−x)(x² + 2x + 2) + C"] },
+    { k: "i", q: "x^3 ln(x)", type: "antideriv", ans: "x^4 ln(x)/4 - x^4/16 + C", sol: ["Parts: u = ln x, dv = x³ dx, v = x⁴/4", "(x⁴/4) ln x − ∫ x³/4 dx", "x⁴ ln x/4 − x⁴/16 + C"] },
+    { k: "i", q: "arcsin(x)", type: "antideriv", ans: "x arcsin(x) + sqrt(1 - x^2) + C", pts: [0.1, 0.3, 0.5, 0.7, 0.85, 0.95], sol: ["Parts: u = arcsin x, du = dx/√(1 − x²); dv = dx, v = x", "x arcsin x − ∫ x/√(1 − x²) dx", "w = 1 − x²: ∫ x/√(1 − x²) dx = −√(1 − x²)", "x arcsin x + √(1 − x²) + C"] },
+    { k: "i", q: "cos(x)^5", type: "antideriv", ans: "sin(x) - 2sin(x)^3/3 + sin(x)^5/5 + C", sol: ["Save one cos: ∫ (1 − sin²x)² cos x dx", "u = sin x: ∫ (1 − 2u² + u⁴) du", "sin x − 2sin³x/3 + sin⁵x/5 + C"] },
+    { k: "i", q: "cos(3x)^2", type: "antideriv", ans: "x/2 + sin(6x)/12 + C", sol: ["Half-angle: cos²(3x) = (1 + cos 6x)/2", "x/2 + sin(6x)/12 + C"] },
+    { k: "i", q: "sec(x)^2 tan(x)^2", type: "antideriv", ans: "tan(x)^3/3 + C", sol: ["u = tan x, du = sec²x dx", "∫ u² du = u³/3", "tan³x/3 + C"] },
+    { k: "i", q: "1/(x^2 sqrt(x^2 + 9))", type: "antideriv", ans: "-sqrt(x^2 + 9)/(9x) + C", sol: ["x = 3 tan θ, dx = 3sec²θ dθ, √(x² + 9) = 3sec θ", "∫ 3sec²θ/(9tan²θ · 3sec θ) dθ = (1/9)∫ cos θ/sin²θ dθ = −1/(9 sin θ)", "Triangle: opposite x, adjacent 3, hypotenuse √(x² + 9): sin θ = x/√(x² + 9)", "−√(x² + 9)/(9x) + C"] },
+    { k: "i", q: "x^2/sqrt(4 - x^2)", type: "antideriv", ans: "2arcsin(x/2) - x sqrt(4 - x^2)/2 + C", sol: ["x = 2 sin θ, dx = 2cos θ dθ, √(4 − x²) = 2cos θ", "∫ 4sin²θ dθ = 2θ − sin 2θ = 2θ − 2 sin θ cos θ", "sin θ = x/2, cos θ = √(4 − x²)/2", "2 arcsin(x/2) − x√(4 − x²)/2 + C"] },
+    { k: "i", q: "1/(x^2 + 9)", type: "antideriv", ans: "(1/3)arctan(x/3) + C", sol: ["The arctan form with a = 3", "(1/3) arctan(x/3) + C"] },
+    { k: "i", q: "(2x + 1)/(x^2 - 1)", type: "antideriv", ans: "(3/2)ln|x - 1| + (1/2)ln|x + 1| + C", sol: ["2x + 1 = A(x + 1) + B(x − 1)", "x = 1: 3 = 2A, A = 3/2. x = −1: −1 = −2B, B = 1/2", "(3/2) ln|x − 1| + (1/2) ln|x + 1| + C"] },
+    { k: "i", q: "1/(x^2 (x + 1))", type: "antideriv", ans: "-ln|x| - 1/x + ln|x + 1| + C", sol: ["1/(x²(x + 1)) = A/x + B/x² + C/(x + 1)", "1 = Ax(x + 1) + B(x + 1) + Cx²", "x = 0: B = 1. x = −1: C = 1. x²: 0 = A + C, A = −1", "−ln|x| − 1/x + ln|x + 1| + C"] },
+    { k: "i", q: "(x^3 + 1)/(x - 1)", type: "antideriv", ans: "x^3/3 + x^2/2 + x + 2ln|x - 1| + C", sol: ["Divide: x³ + 1 = (x − 1)(x² + x + 1) + 2", "x² + x + 1 + 2/(x − 1)", "x³/3 + x²/2 + x + 2 ln|x − 1| + C"] },
+    { k: "i", q: "x sqrt(x + 1)", type: "antideriv", ans: "(2/5)(x + 1)^(5/2) - (2/3)(x + 1)^(3/2) + C", sol: ["u = x + 1, so x = u − 1 and dx = du", "∫ (u − 1)√u du = ∫ (u^(3/2) − u^(1/2)) du", "(2/5)u^(5/2) − (2/3)u^(3/2)", "(2/5)(x + 1)^(5/2) − (2/3)(x + 1)^(3/2) + C"] },
+    { k: "txt", text: "Evaluate " + DX("1", "∞", "1/x^4") + ".", type: "number", ans: "1/3", sol: [DI("1", "b", "1/x^4") + " = −1/(3b³) + 1/3", "b → ∞: 1/3"] },
+    { k: "txt", text: "Evaluate " + DX("0", "∞", "e^(-x/2)") + ".", type: "number", ans: "2", sol: ["Antiderivative: −2e^(−x/2)", "From 0 to b: −2e^(−b/2) + 2 → 2"] },
+    { k: "txt", text: "Evaluate " + DI("0", "1", "1/x^(1/3)") + ".", type: "number", ans: "3/2", sol: ["It blows up at 0; p = 1/3 < 1, so it converges.", "Antiderivative: (3/2)x^(2/3)", "From a to 1 with a → 0⁺: 3/2 − 0 = 3/2"] },
+    { k: "txt", text: "Evaluate " + DX("0", "∞", "1/(x^2 + 4)") + ".", type: "number", ans: "pi/4", sol: ["Antiderivative: (1/2) arctan(x/2)", "From 0 to b: (1/2) arctan(b/2) → (1/2)(π/2)", "= π/4"] },
+    { k: "txt", text: "Evaluate " + DX("e", "∞", "1/(x ln(x)^2)") + ".", type: "number", ans: "1", sol: ["u = ln x: antiderivative −1/ln x", "At b: → 0. At e: −1/1 = −1", "0 − (−1) = 1"] },
+    { k: "txt", text: "Does " + DX("1", "∞", "1/cbrt(x)") + " converge?", type: "choice", opts: ["Converges to 3/2", "Converges to 3", "Diverges"], ans: 2, sol: ["1/∛x = 1/x^(1/3), and p = 1/3 ≤ 1, so it diverges.", "Directly: (3/2)b^(2/3) − 3/2 → ∞."] },
+    { k: "txt", text: "Which technique fits " + II("x^2 sqrt(x^3 + 1)") + " best?", type: "choice", opts: ["u-substitution", "Integration by parts", "A trig identity first", "Trig substitution", "Partial fractions"], ans: 0, sol: ["u = x³ + 1, du = 3x² dx, and x² dx is right there.", "(1/3)∫ √u du = (2/9)(x³ + 1)^(3/2) + C"] }
+  ] }
+},
 /* ================= Block F ================= */
-{ id: "F1", block: "F", date: "2026-12-10", title: "Numerical integration", test: "Problem set", topics: ["Trapezoid, midpoint and Simpson’s rules", "Error bounds: what they say, not memorizing them", "HW 8.8 is due Sun Dec 13"], links: [["Paul: Approximating Definite Integrals", P2 + "ApproximatingDefIntegrals.aspx"]] },
-{ id: "F2", block: "F", date: "2026-12-13", title: "Final review: your mistake log", test: "Recall drill", topics: ["Redo every open mistake from the whole term", "Retake the Block A, B and D quizzes", "One page of formulas, written from memory"], links: [["Khan: Integration techniques", KA + "cs1-integration-and-accumulation-of-change"], ["Paul: Calc II practice problems", "https://tutorial.math.lamar.edu/Problems/CalcII/IntTechIntro.aspx"]] },
-{ id: "F3", block: "F", date: "2026-12-15", title: "Final exam practice test", test: "Practice exam", star: true, topics: ["Cumulative: 4.9–5.5, 6.1–6.7, 8.1–8.9", "Full-length timed practice", "Final is Thu Dec 17, 5:30 PM"], links: [["Paul: Calc I integrals practice", "https://tutorial.math.lamar.edu/Problems/CalcI/IntegralsIntro.aspx"], ["Paul: Calc II practice problems", "https://tutorial.math.lamar.edu/Problems/CalcII/IntTechIntro.aspx"]] }
+/* ================= F1 ================= */
+{ id: "F1", block: "F", date: "2026-12-10", title: "Numerical integration", test: "Problem set",
+  topics: ["Trapezoid, midpoint and Simpson’s rules", "Error bounds: what they say, not memorizing them", "HW 8.8 is due Sun Dec 13"],
+  links: [["Paul: Approximating Definite Integrals", P2 + "ApproximatingDefIntegrals.aspx"]],
+  parts: [
+    { t: "Why approximate", h: "<p>Some integrals have no formula: " + II("e^(-x^2)") + " and " + II("sin(x^2)") + " can’t be written with the functions you know. And sometimes you only have a table of data. Then you estimate, like a Riemann sum (B1) but with better shapes.</p>" +
+      rule("Every rule starts the same way: Δx = (b − a)/n, and the points x₀ = a, x₁, …, xₙ = b, each Δx apart.") },
+    { t: "The three rules", h: tbl(["Rule", "Formula", "Shape"], [
+        ["Midpoint", "M = Δx [f(m₁) + f(m₂) + … + f(mₙ)], m = the middle of each piece", "rectangles, height at the middle"],
+        ["Trapezoid", "T = (Δx/2) [f(x₀) + 2f(x₁) + 2f(x₂) + … + 2f(xₙ₋₁) + f(xₙ)]", "trapezoids"],
+        ["Simpson’s (n even)", "S = (Δx/3) [f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + 4f(xₙ₋₁) + f(xₙ)]", "parabolas"]
+      ]) + rule("Trapezoid: 1, 2, 2, …, 2, 1. Simpson: 1, 4, 2, 4, …, 4, 1, and n must be even.") },
+    { t: "Worked example", h: "<p>" + DI("0", "2", "x^2") + " with n = 4. The exact answer is 8/3 ≈ 2.667.</p>" +
+      steps(["Δx = (2 − 0)/4 = 0.5. Points 0, 0.5, 1, 1.5, 2. Values 0, 0.25, 1, 2.25, 4.",
+        "<b>Trapezoid:</b> (0.5/2)[0 + 2(0.25) + 2(1) + 2(2.25) + 4] = 0.25 × 11 = 2.75",
+        "<b>Midpoint:</b> middles 0.25, 0.75, 1.25, 1.75; values 0.0625, 0.5625, 1.5625, 3.0625; 0.5 × 5.25 = 2.625",
+        "<b>Simpson:</b> (0.5/3)[0 + 4(0.25) + 2(1) + 4(2.25) + 4] = (1/6)(16) = 8/3, exact"]) +
+      "<p>Simpson is exact for any cubic or lower. Trapezoid came out high and midpoint low, by about 2 to 1.</p>" },
+    { t: "Errors: what they say", h: "<p><b>Error</b> = exact − approximation (its size is the absolute error). Above, the trapezoid’s error is |8/3 − 2.75| = 1/12.</p>" +
+      tbl(["Fact", "Why it helps"], [
+        ["If f is concave up, the trapezoid overestimates and the midpoint underestimates", "tells you which side the truth is on"],
+        ["Midpoint error is about half the trapezoid error", "midpoint usually wins"],
+        ["Doubling n divides the trapezoid and midpoint errors by about 4, Simpson’s by about 16", "how much more work buys"]
+      ]) +
+      "<p>The error bounds in the book make that precise. For the trapezoid: |error| ≤ K(b − a)³/(12n²), where K is the biggest |f″| on [a, b]. Midpoint has 24 instead of 12. Simpson’s uses the fourth derivative and n⁴: K(b − a)⁵/(180n⁴). WAMAP gives you the formula when it asks; what you need is to know K is a bound on a derivative and to solve for n.</p>" },
+    { t: "From a table", h: "<p>A car’s speed (ft/s) is measured every second:</p>" + tbl(["t (s)", "0", "1", "2", "3", "4"], [["v (ft/s)", "0", "10", "18", "24", "28"]]) +
+      steps(["Distance = ∫ from 0 to 4 of v dt, with Δx = 1 and n = 4", "Trapezoid: (1/2)[0 + 20 + 36 + 48 + 28] = 66 ft", "Simpson: (1/3)[0 + 40 + 36 + 96 + 28] = 200/3 ≈ 66.7 ft"]) }
+  ],
+  probs: [
+    { k: "txt", text: "Use the trapezoid rule with n = 2 to estimate " + DI("0", "2", "x^3") + ".", type: "number", ans: "5", hint: "Δx = 1. Points 0, 1, 2. Weights 1, 2, 1.", sol: ["Δx = 1; values 0, 1, 8", "(1/2)[0 + 2(1) + 8] = 5"] },
+    { k: "txt", text: "Use the midpoint rule with n = 2 to estimate " + DI("0", "2", "x^3") + ".", type: "number", ans: "3.5", hint: "The middles are 0.5 and 1.5.", sol: ["Δx = 1; values at 0.5 and 1.5: 0.125 and 3.375", "1 × (0.125 + 3.375) = 3.5"] },
+    { k: "txt", text: "Use Simpson’s rule with n = 2 to estimate " + DI("0", "2", "x^3") + ".", type: "number", ans: "4", hint: "Weights 1, 4, 1, times Δx/3.", sol: ["Δx = 1; values 0, 1, 8", "(1/3)[0 + 4(1) + 8] = 4", "Exact (it’s 2⁴/4 = 4): Simpson is exact for cubics."] },
+    { k: "txt", text: "Use the trapezoid rule with n = 4 to estimate " + DI("1", "3", "1/x") + ". Give the exact fraction or 4 decimals.", type: "number", ans: "67/60", hint: "Δx = 0.5. Points 1, 1.5, 2, 2.5, 3.", sol: ["Values: 1, 2/3, 1/2, 2/5, 1/3", "(0.5/2)[1 + 2(2/3) + 2(1/2) + 2(2/5) + 1/3]", "= 0.25 × 67/15 = 67/60 ≈ 1.1167 (exact: ln 3 ≈ 1.0986)"] },
+    { k: "txt", text: "Speeds (ft/s) at t = 0, 1, 2, 3, 4 s are 0, 10, 18, 24, 28. Use Simpson’s rule to estimate the distance traveled, in feet.", type: "number", ans: "200/3", hint: "Δx = 1, weights 1, 4, 2, 4, 1.", sol: ["(1/3)[0 + 4(10) + 2(18) + 4(24) + 28]", "= (1/3)(200) = 200/3 ≈ 66.67 ft"] },
+    { k: "txt", text: "The exact value of " + DI("0", "2", "x^2") + " is 8/3, and the trapezoid rule with n = 4 gives 2.75. What is the absolute error?", type: "number", ans: "1/12", hint: "|exact − approximation|.", sol: ["|8/3 − 2.75| = |2.6667 − 2.75|", "= 1/12 ≈ 0.0833"] },
+    { k: "txt", text: "If f is concave up on [a, b], the trapezoid rule…", type: "choice", opts: ["overestimates the integral", "underestimates the integral", "is exact"], ans: 0, sol: ["A concave-up curve sags below its chords, and the trapezoids’ tops are chords.", "So the trapezoids hold extra area: an overestimate."] },
+    { k: "txt", text: "You double n in the trapezoid rule. The error gets divided by about…", type: "choice", opts: ["2", "4", "16"], ans: 1, sol: ["The trapezoid error bound has n² on the bottom.", "Doubling n multiplies n² by 4, so the error drops to about a quarter."] }
+  ]
+},
+/* ================= F2 ================= */
+{ id: "F2", block: "F", date: "2026-12-13", title: "Final review: your mistake log", test: "Recall drill", flash: "final",
+  topics: ["Redo every open mistake from the whole term", "Retake the Block A, B and D quizzes", "One page of formulas, written from memory"],
+  links: [["Khan: Integration techniques", KA + "cs1-integration-and-accumulation-of-change"], ["Paul: Calc II practice problems", "https://tutorial.math.lamar.edu/Problems/CalcII/IntTechIntro.aspx"]],
+  parts: [
+    { t: "Your mistake log is the study guide", h: "<p>Every problem you’ve missed this term is in the <a href=\"#/mistakes\">mistake log</a>. Those are the exact spots the final can catch you, so they’re worth more than any new problem.</p>" +
+      steps(["Open the mistake log and redo each open one on paper first.", "If you get it, it’s cleared. If you don’t, reread the session it links to, then try again tomorrow.", "Do them in sprints. Ten problems is a good sitting."]) },
+    { t: "Retake the quizzes", h: "<p>Each block quiz draws new problems every time. Retake the ones with your lowest scores:</p>" +
+      tbl(["Quiz", "Covers"], [['<a href="#/s/A5">A5</a>', "antiderivatives, initial value problems (4.9)"], ['<a href="#/s/B7">B7</a>', "Riemann sums, FTC, u-sub (5.1–5.5)"], ['<a href="#/s/D6">D6</a>', "integration techniques (8.1–8.6)"]]) +
+      "<p>For Chapter 6 and 8.9, retake the practice tests: <a href=\"#/s/C8\">C8</a> and <a href=\"#/s/E4\">E4</a>.</p>" },
+    { t: "One page from memory", h: "<p>On a blank sheet, write all of this without looking. Then check it against the flashcards below and fix what’s missing.</p>" +
+      tbl(["Topic", "What to write"], [
+        ["Derivative and antiderivative tables", "powers, eˣ, ln, the six trig, arctan, arcsin"],
+        ["FTC", "part 1: d/dx ∫ from a to g(x) of f(t) dt = f(g(x)) g′(x). Part 2: F(b) − F(a)"],
+        ["Chapter 6", "area (top − bottom), washers, shells, arc length, work"],
+        ["Chapter 8", "parts, trig identities, trig sub table, partial fraction setups"],
+        ["8.8 and 8.9", "trapezoid and Simpson weights, p-test"]
+      ]) + rule("The flashcards on this page cover the formulas. Use the Recall drill until every card is easy.") }
+  ],
+  probs: [
+    { k: "i", q: "x^4 - 3/x + e^x", type: "antideriv", ans: "x^5/5 - 3ln|x| + e^x + C", hint: "Term by term.", sol: ["x⁴ → x⁵/5", "−3/x → −3 ln|x|", "eˣ → eˣ", "x⁵/5 − 3 ln|x| + eˣ + C"] },
+    { k: "ftc", a: "1", b: "x^2", q: "sin(x)", type: "expr", ans: "2x sin(x^2)", hint: "Put x² in for t, then multiply by the derivative of x².", sol: ["FTC part 1 with the chain rule: sin(x²) × 2x", "2x sin(x²)"] },
+    { k: "i", q: "x cos(x^2)", type: "antideriv", ans: "sin(x^2)/2 + C", hint: "u = x².", sol: ["u = x², du = 2x dx, so x dx = du/2", "(1/2) ∫ cos u du = (1/2) sin u", "sin(x²)/2 + C"] },
+    { k: "txt", text: "Find the area between " + yq("x") + " and " + yq("x^2") + ".", type: "number", ans: "1/6", chk: [["x - x^2", "0", "1"]], hint: "They cross at 0 and 1. The line is on top.", sol: ["x = x² at x = 0 and 1; at x = 1/2 the line is higher", DI("0", "1", "x - x^2") + " = 1/2 − 1/3", "= 1/6"] },
+    { k: "txt", text: "The region under " + yq("sqrt(x)") + " from x = 0 to 4 is spun around the x-axis. Find the volume.", type: "number", ans: "8pi", chk: [["(sqrt(x))^2", "0", "4", "pi"]], hint: "Disks: radius √x.", sol: ["Radius √x, so radius² = x", "π" + DI("0", "4", "x") + " = π · 8", "= 8π"] },
+    { k: "i", q: "x e^(4x)", type: "antideriv", ans: "x e^(4x)/4 - e^(4x)/16 + C", hint: "Parts: u = x.", sol: ["u = x, dv = e^(4x) dx, v = e^(4x)/4", "x e^(4x)/4 − ∫ e^(4x)/4 dx", "x e^(4x)/4 − e^(4x)/16 + C"] },
+    { k: "i", q: "1/(x^2 - 9)", type: "antideriv", ans: "(1/6)ln|x - 3| - (1/6)ln|x + 3| + C", hint: "Partial fractions with (x − 3)(x + 3).", sol: ["1 = A(x + 3) + B(x − 3)", "x = 3: A = 1/6. x = −3: B = −1/6", "(1/6) ln|x − 3| − (1/6) ln|x + 3| + C"] },
+    { k: "txt", text: "Evaluate " + DX("1", "∞", "3/x^2") + ".", type: "number", ans: "3", hint: "Antiderivative −3/x.", sol: ["From 1 to b: −3/b + 3", "b → ∞: 3"] }
+  ]
+},
+/* ================= F3: Final exam practice test ================= */
+{ id: "F3", block: "F", date: "2026-12-15", title: "Final exam practice test", test: "Practice exam", star: true,
+  topics: ["Cumulative: 4.9–5.5, 6.1–6.7, 8.1–8.9", "Full-length timed practice", "Final is Thu Dec 17, 5:30 PM"],
+  links: [["Paul: Calc I integrals practice", "https://tutorial.math.lamar.edu/Problems/CalcI/IntegralsIntro.aspx"], ["Paul: Calc II practice problems", "https://tutorial.math.lamar.edu/Problems/CalcII/IntTechIntro.aspx"]],
+  parts: [
+    { t: "What’s on the final", h: "<p>The final is <b>Thu Dec 17 at 5:30 PM</b> and covers the whole course. Here’s where each part lives in this app.</p>" +
+      tbl(["Sections", "Skills", "Review"], [
+        ["4.9", "Antiderivatives and initial value problems", '<a href="#/s/A3">A3</a>–<a href="#/s/A5">A5</a>'],
+        ["5.1–5.5", "Riemann sums, definite integrals, FTC, u-sub", '<a href="#/s/B1">B1</a>–<a href="#/s/B8">B8</a>'],
+        ["6.1–6.7", "Net change, area, volumes, arc length, surface area, work", '<a href="#/s/C1">C1</a>–<a href="#/s/C8">C8</a>'],
+        ["8.1–8.6", "Integration techniques", '<a href="#/s/D1">D1</a>–<a href="#/s/D6">D6</a>'],
+        ["8.8", "Numerical integration", '<a href="#/s/F1">F1</a>'],
+        ["8.9", "Improper integrals", '<a href="#/s/E3">E3</a>']
+      ]) },
+    { t: "How to take the practice test", h: steps([
+        "Block out the time and do it in one sitting: phone in another room, no notes.",
+        "Skim every problem first and do the ones you know. On a cumulative test, the early-chapter ones are usually fastest.",
+        "Name the technique, or sketch the region, before you start each one.",
+        "If one stalls you for 3 minutes, skip it and come back.",
+        "Every miss goes to your mistake log. Wednesday, redo them and nothing else."
+      ]) + rule("Aim for 80%. Under that, F2’s mistake-log routine is how to spend Wednesday.") },
+    { t: "Exam-day plan", h: "<p><b>Wednesday night:</b> mistakes redone, then stop. Sleep beats cramming.</p>" +
+      "<p><b>Thursday, an hour before:</b> one pass through the F2 flashcards. Nothing new.</p>" +
+      "<p><b>During the exam:</b></p>" + steps([
+        "Write your formula page on scratch paper in the first minutes.",
+        "Do the problems you’re sure of first.",
+        "Check the time at the halfway point.",
+        "Before you hand it in: +C, π in volumes, limits written on improper integrals, θ back to x."
+      ]) }
+  ],
+  probs: [
+    { k: "i", q: "x^2 sin(x)", type: "antideriv", ans: "-x^2 cos(x) + 2x sin(x) + 2cos(x) + C", hint: "Parts twice, u = x² first.", sol: ["u = x², dv = sin x dx: −x² cos x + ∫ 2x cos x dx", "∫ x cos x dx = x sin x + cos x", "−x² cos x + 2x sin x + 2cos x + C"] },
+    { k: "txt", text: "Find the area between " + yq("sqrt(x)") + " and " + yq("x^2") + ".", type: "number", ans: "1/3", chk: [["sqrt(x) - x^2", "0", "1"]], hint: "They cross at 0 and 1. √x is on top in between.", sol: ["√x = x² at x = 0 and 1; at x = 1/4, √x = 1/2 is higher", DI("0", "1", "sqrt(x) - x^2") + " = 2/3 − 1/3", "= 1/3"] },
+    { k: "i", q: "1/(x(x + 2))", type: "antideriv", ans: "(1/2)ln|x| - (1/2)ln|x + 2| + C", hint: "Partial fractions: A/x + B/(x + 2).", sol: ["1 = A(x + 2) + Bx", "x = 0: A = 1/2. x = −2: B = −1/2", "(1/2) ln|x| − (1/2) ln|x + 2| + C"] },
+    { k: "di", a: "0", b: "pi/2", q: "cos(x)^3", type: "number", ans: "2/3", hint: "Save one cos x, u = sin x.", sol: ["Antiderivative: sin x − sin³x/3", "At π/2: 1 − 1/3 = 2/3. At 0: 0.", "2/3"] },
+    { k: "txt", text: "Evaluate " + DX("0", "∞", "x e^(-x)") + ".", type: "number", ans: "1", hint: "Parts, then b e^(−b) → 0.", sol: ["Parts: −x e^(−x) − e^(−x)", "At b: → 0. At 0: −1.", "0 − (−1) = 1"] },
+    { k: "txt", text: "The region under " + yq("e^x") + " from x = 0 to 1 is spun around the x-axis. Find the volume.", type: "number", ans: "pi(e^2 - 1)/2", chk: [["(e^x)^2", "0", "1", "pi"]], hint: "Disks: radius eˣ.", sol: ["Radius eˣ, radius² = e^(2x)", "π" + DI("0", "1", "e^(2x)") + " = π(e² − 1)/2"] }
+  ],
+  quiz: { minutes: 75, count: 15, name: "Practice final", blurb: "15 problems drawn from the whole course. No notes, no hints. Type pi for π. Missed problems go to your mistake log.", pool: [
+    { k: "i", q: "3x^2 - 4/x^3", type: "antideriv", ans: "x^3 + 2/x^2 + C", sol: ["Rewrite: 3x² − 4x^(−3)", "3x² → x³; −4x^(−3) → −4x^(−2)/(−2) = 2x^(−2)", "x³ + 2/x² + C"] },
+    { k: "txt", text: "Right Riemann sum for " + M("x^2") + " on [0, 2] with n = 4.", type: "number", ans: "3.75", chkRS: ["x^2", 0, 2, 4, "right"], sol: ["Δx = 0.5; right endpoints 0.5, 1, 1.5, 2", "Heights: 0.25, 1, 2.25, 4; sum 7.5", "7.5 × 0.5 = 3.75"] },
+    { k: "di", a: "0", b: "2", q: "3x^2 + 1", type: "number", ans: "10", sol: ["Antiderivative x³ + x", "(8 + 2) − 0 = 10"] },
+    { k: "ftc", a: "0", b: "x^3", q: "sqrt(1 + x^2)", type: "expr", ans: "3x^2 sqrt(1 + x^6)", sol: ["Put x³ in for t: √(1 + x⁶)", "Times the derivative of x³: 3x²", "3x²√(1 + x⁶)"] },
+    { k: "i", q: "x^2 (x^3 + 1)^4", type: "antideriv", ans: "(x^3 + 1)^5/15 + C", sol: ["u = x³ + 1, du = 3x² dx, so x² dx = du/3", "(1/3) ∫ u⁴ du = u⁵/15", "(x³ + 1)⁵/15 + C"] },
+    { k: "di", a: "0", b: "1", q: "x/(x^2 + 1)", type: "number", ans: "ln(2)/2", sol: ["u = x² + 1, new limits 1 to 2, x dx = du/2", "(1/2) ∫ from 1 to 2 of du/u = (1/2) ln 2"] },
+    { k: "txt", text: "Average value of " + M("sin(x)") + " on [0, π].", type: "number", ans: "2/pi", chk: [["sin(x)", "0", "pi", "1/pi"]], sol: [DI("0", "pi", "sin(x)") + " = −cos π + cos 0 = 2", "Divide by the length π: 2/π"] },
+    { k: "txt", text: "A particle has velocity " + tq(VT, "x^2 - 1") + " m/s. Find the total distance it travels from t = 0 to t = 2.", type: "number", ans: "2", chk: [["abs(x^2 - 1)", "0", "2"]], sol: ["v = 0 at t = 1. Split there.", "0 to 1: ∫ (t² − 1) dt = 1/3 − 1 = −2/3, so 2/3", "1 to 2: (8/3 − 2) − (1/3 − 1) = 4/3", "2/3 + 4/3 = 2 m"] },
+    { k: "txt", text: "Find the area between " + yq("x^2") + " and " + yq("2x") + ".", type: "number", ans: "4/3", chk: [["2x - x^2", "0", "2"]], sol: ["Cross: x² = 2x at x = 0 and 2; the line is on top", DI("0", "2", "2x - x^2") + " = 4 − 8/3", "= 4/3"] },
+    { k: "txt", text: "The region under " + yq("x^2") + " from x = 0 to 1 is spun around the x-axis. Find the volume.", type: "number", ans: "pi/5", chk: [["(x^2)^2", "0", "1", "pi"]], sol: ["Disks: radius x², radius² = x⁴", "π" + DI("0", "1", "x^4") + " = π/5"] },
+    { k: "txt", text: "The region under " + yq("2x - x^2") + " is spun around the y-axis. Find the volume.", type: "number", ans: "8pi/3", chk: [["x(2x - x^2)", "0", "2", "2pi"]], sol: ["Shells: radius x, height 2x − x², from 0 to 2", "2π" + DI("0", "2", "2x^2 - x^3") + " = 2π(16/3 − 4)", "= 8π/3"] },
+    { k: "txt", text: "Find the length of " + yq("(2/3)x^(3/2)") + " from x = 0 to 3.", type: "number", ans: "14/3", chk: [["sqrt(1 + (sqrt(x))^2)", "0", "3"]], sol: ["y′ = √x, so 1 + (y′)² = 1 + x", DI("0", "3", "sqrt(1 + x)") + " = (2/3)(1 + x)^(3/2) from 0 to 3", "(2/3)(8 − 1) = 14/3"] },
+    { k: "txt", text: "A 10 N force holds a spring stretched 0.5 m. How much work, in joules, stretches it from its natural length to 1 m?", type: "number", ans: "10", chk: [["20x", "0", "1"]], sol: ["10 = k(0.5), so k = 20", DI("0", "1", "20x") + " = 10x² from 0 to 1", "= 10 J"] },
+    { k: "i", q: "x sec(x)^2", type: "antideriv", ans: "x tan(x) - ln|sec(x)| + C", sol: ["Parts: u = x, dv = sec²x dx, v = tan x", "x tan x − ∫ tan x dx", "x tan x − ln|sec x| + C"] },
+    { k: "i", q: "ln(x)/x^2", type: "antideriv", ans: "-ln(x)/x - 1/x + C", sol: ["Parts: u = ln x, dv = x^(−2) dx, v = −1/x", "−ln x/x + ∫ 1/x² dx", "−ln x/x − 1/x + C"] },
+    { k: "i", q: "sin(2x)^2", type: "antideriv", ans: "x/2 - sin(4x)/8 + C", sol: ["Half-angle: sin²(2x) = (1 − cos 4x)/2", "x/2 − sin(4x)/8 + C"] },
+    { k: "i", q: "1/(x^2 + 4x + 8)", type: "antideriv", ans: "(1/2)arctan((x + 2)/2) + C", sol: ["Complete the square: (x + 2)² + 4", "(1/2) arctan((x + 2)/2) + C"] },
+    { k: "i", q: "sqrt(4 - x^2)", type: "antideriv", ans: "(x/2)sqrt(4 - x^2) + 2arcsin(x/2) + C", sol: ["x = 2 sin θ: ∫ 4cos²θ dθ = 2(θ + sin θ cos θ)", "sin θ = x/2, cos θ = √(4 − x²)/2", "2 arcsin(x/2) + (x/2)√(4 − x²) + C"] },
+    { k: "i", q: "(x + 5)/(x^2 + x - 2)", type: "antideriv", ans: "-ln|x + 2| + 2ln|x - 1| + C", sol: ["x² + x − 2 = (x + 2)(x − 1)", "x + 5 = A(x − 1) + B(x + 2): x = 1 gives B = 2, x = −2 gives A = −1", "−ln|x + 2| + 2 ln|x − 1| + C"] },
+    { k: "txt", text: "Evaluate " + DX("0", "∞", "e^(-4x)") + ".", type: "number", ans: "1/4", sol: ["From 0 to b: −e^(−4b)/4 + 1/4", "b → ∞: 1/4"] },
+    { k: "txt", text: "Does " + DX("1", "∞", "1/x") + " converge?", type: "choice", opts: ["Converges to 1", "Converges to 0", "Diverges"], ans: 2, sol: ["From 1 to b: ln b → ∞", "Diverges (p = 1)"] },
+    { k: "txt", text: "Use Simpson’s rule with n = 2 to estimate " + DI("0", "2", "x^4") + ".", type: "number", ans: "20/3", sol: ["Δx = 1; values 0, 1, 16", "(1/3)[0 + 4(1) + 16] = 20/3"] },
+    { k: "txt", text: "Use the trapezoid rule with n = 2 to estimate " + DI("0", "4", "x^2") + ".", type: "number", ans: "24", sol: ["Δx = 2; values 0, 4, 16", "(2/2)[0 + 2(4) + 16] = 24"] },
+    { k: "txt", text: "Find " + LX("<i>x</i>→0", FRC("sin 5<i>x</i>", "2<i>x</i>")) + ".", type: "number", ans: "5/2", sol: ["0/0, so L’Hôpital: 5cos(5x)/2", "x → 0: 5/2"] }
+  ] }
+}
 ];
 
 var FLASH = {
@@ -2051,6 +2616,29 @@ var FLASH = {
   rev: { title: "Antiderivative table", cards: [
     [II("cos(x)"), M("sin(x) + C")], [II("sin(x)"), M("-cos(x) + C")], [II("sec(x)^2"), M("tan(x) + C")], [II("sec(x)tan(x)"), M("sec(x) + C")],
     [II("e^x"), M("e^x + C")], [II("1/x"), M("ln|x| + C")], ['<span class="m"><span class="is">∫</span><i>x</i><sup><i>n</i></sup>&thinsp;<i>dx</i></span>', '<span class="m"><i>x</i><sup><i>n</i>+1</sup>/(<i>n</i>+1) + <i>C</i></span>'], ['<span class="m"><span class="is">∫</span><i>k</i>&thinsp;<i>dx</i></span>', '<span class="m"><i>kx</i> + <i>C</i></span>']
+  ] },
+  trig8: { title: "Trig integrals", cards: [
+    ["sin²x + cos²x", "1"], ["1 + tan²x", "sec²x"], ["sin²x (half-angle)", "(1 − cos 2x)/2"], ["cos²x (half-angle)", "(1 + cos 2x)/2"], ["sin x cos x", "(1/2) sin 2x"],
+    [II("tan(x)"), M("ln|sec(x)| + C")], [II("sec(x)"), M("ln|sec(x) + tan(x)| + C")], [II("sec(x)^2"), M("tan(x) + C")], [II("sec(x)tan(x)"), M("sec(x) + C")],
+    ["∫ sinᵐx cosⁿx with one power odd", "Save one of the odd one, turn the rest into the other with sin² + cos² = 1, then u-sub"],
+    ["∫ sinᵐx cosⁿx with both powers even", "Half-angle identities"],
+    ["∫ tanᵐx secⁿx with sec’s power even", "Save sec²x, turn the rest into tan, u = tan x"],
+    ["∫ tanᵐx secⁿx with tan’s power odd", "Save sec x tan x, turn the rest into sec, u = sec x"]
+  ] },
+  tsub: { title: "Trig substitution", cards: [
+    [DD("arcsin(x)"), M("1/sqrt(1 - x^2)")], [DD("arctan(x)"), M("1/(1 + x^2)")],
+    ["∫ 1/√(a² − x²) dx", "arcsin(x/a) + C"], ["∫ 1/(a² + x²) dx", "(1/a) arctan(x/a) + C"],
+    ["√(a² − x²)", "x = a sin θ, and the root becomes a cos θ"], ["√(a² + x²)", "x = a tan θ, and the root becomes a sec θ"], ["√(x² − a²)", "x = a sec θ, and the root becomes a tan θ"],
+    ["The triangle for x = a sin θ", "opposite x, hypotenuse a, adjacent √(a² − x²)"], ["The triangle for x = a tan θ", "opposite x, adjacent a, hypotenuse √(a² + x²)"], ["The triangle for x = a sec θ", "hypotenuse x, adjacent a, opposite √(x² − a²)"],
+    ["Before you try trig sub, check…", "whether a plain u-sub works (an x sitting outside the root)"]
+  ] },
+  final: { title: "Formulas for the final", cards: [
+    ["FTC part 1: d/dx ∫ from a to g(x) of f(t) dt", "f(g(x)) · g′(x)"], ["FTC part 2: ∫ from a to b of f(x) dx", "F(b) − F(a), where F′ = f"],
+    ["Average value of f on [a, b]", "(1/(b − a)) ∫ from a to b of f(x) dx"], ["Area between curves", "∫ (top − bottom) dx, or ∫ (right − left) dy"],
+    ["Washers", "π ∫ (R² − r²) dx"], ["Shells", "2π ∫ (radius)(height) dx"], ["Arc length", "∫ √(1 + (f′)²) dx"], ["Work with a spring", "F = kx, then W = ∫ kx dx"],
+    ["Integration by parts", "∫ u dv = uv − ∫ v du, u by LIATE"], ["Partial fractions for (x − a)²", "A/(x − a) + B/(x − a)²"],
+    ["p-test: ∫ from 1 to ∞ of 1/xᵖ dx", "converges only when p > 1"], ["L’Hôpital’s rule", "for 0/0 or ∞/∞: lim f/g = lim f′/g′"],
+    ["Trapezoid rule weights", "1, 2, 2, …, 2, 1, times Δx/2"], ["Simpson’s rule weights", "1, 4, 2, 4, …, 4, 1, times Δx/3 (n even)"]
   ] },
   graphs: { title: "Common graphs", cards: [
     gcard(yq("x^2"), { x: [-2.4, 2.4], y: [-0.8, 4.6], curves: [{ f: "x^2" }] }, "A U with its lowest point at (0, 0)"),
@@ -3940,7 +4528,7 @@ SESSIONS.unshift({
     if (p.k === "txt" && p.type === "number") { try { return Math.abs(MathEngine.ev(MathEngine.parse(ans), 0, 0) - MathEngine.ev(MathEngine.parse(p.ans), 0, 0)) < 1e-9; } catch (e) { return false; } } try { return MathEngine.check(p.v ? MathEngine.subVar(ans, p.v) : ans, p).status === "correct"; } catch (e) { return false; } }
 
   var KEEP_G = { sym: 1, geom: 1, chain: 1, usub: 1, usubdef: 1 }; // the method is the lesson there (multiplying out would be right but skip it)
-  var KEEP_S = { B3: 1, B6: 1, B7: 1 };                             // chain rule and substitution sessions: same reason
+  var KEEP_S = { B3: 1, B6: 1, B7: 1, D1: 1, D2: 1, D3: 1, D4: 1, D5: 1, D6: 1, E3: 1, E4: 1 }; // chain rule, substitution and Chapter 8 technique sessions: same reason
   function evenSteps(p) { // symmetric limits, even function: keep the reasoning, write out the half integral
     var s2 = solveAnti(p, null); if (!s2) return null;
     var top = evalLine(s2.Forder, s2.Fmap, p.b), bot = evalLine(s2.Forder, s2.Fmap, "0"); if (!top || !bot) return null;
@@ -6595,10 +7183,10 @@ CONFIG.web = true;
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 // Web build only: notice when a newer version has been published while the app is open (Home Screen
-// apps stay open for days), and offer a Reload button. build.py swaps 323616a5770e for the build's hash
+// apps stay open for days), and offer a Reload button. build.py swaps 42a19c560eca for the build's hash
 // and writes the same hash to version.json. Progress saves as you go, so reloading loses nothing.
 (function () {
-  var V = "323616a5770e", shown = false, last = 0;
+  var V = "42a19c560eca", shown = false, last = 0;
   if (window.parent !== window) return; // a problem's Scratch Pad frame: the app around it shows the button
   function check() {
     if (shown || Date.now() - last < 60000 || navigator.onLine === false) return;
