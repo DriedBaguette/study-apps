@@ -861,7 +861,7 @@ function tbl(head, rows) {
 
 
 /* ===== Calc 1 Companion: STMATH 124 A & B, UW Bothell, Autumn 2026 (Briggs, Calculus: Early Transcendentals) =====
-   Built from the course's WAMAP list on Oct 27, 2026. Sections 3.1–3.4 are written; the rest are outlines. Exam dates and policies from the syllabus. */
+   Built from the course's WAMAP list on Oct 27, 2026. Every section is written (3.1–3.4 on Oct 27, the rest on Nov 28). Exam dates and policies from the syllabus. */
 var CONFIG = { key: "calc124-v1", title: "Calc 1 Companion", sub: "STMATH 124 · UW Bothell", dated: true, blockWord: "", course: "STMATH 124",
   noAI: true, // the syllabus counts any use of AI tools on course work as misconduct, so no "Ask Gemini to check" here
   starText: "the rest of the course builds on this", file: "calc124-companion",
@@ -1065,33 +1065,622 @@ var SESSIONS = [
   ]
 },
 
-/* ================= the rest of Chapter 3 (outlines) ================= */
-outline("3.5", "M2", "2026-11-01", "Derivatives of trigonometric functions", ["Derivatives of sin x and cos x", "The other four trig derivatives", "Trig with the product and quotient rules", "The limit sin x / x → 1"], [["Paul: Derivatives of Trig Functions", P1 + "DiffTrigFcns.aspx"], ["Khan: Derivatives, definition and basic rules", KA_DER]]),
-outline("3.6", "M2", "2026-11-03", "Derivatives as rates of change", ["Velocity and acceleration", "Speed versus velocity", "Marginal cost and growth rates"], [["Paul: Rates of Change", P1 + "RateOfChange.aspx"], ["Khan: Applications of derivatives", KA_APP]]),
-outline("3.7", "M2", "2026-11-05", "The chain rule", ["Outside and inside functions", "The chain rule with powers, trig and e^x", "Chains of three", "Chain rule with the product and quotient rules"], [["Paul: Chain Rule", P1 + "ChainRule.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]], true),
-outline("3.8", "M3", "2026-11-08", "Implicit differentiation", ["Differentiating both sides with y as a function of x", "Solving for dy/dx", "Tangent lines to curves like circles"], [["Paul: Implicit Differentiation", P1 + "ImplicitDIff.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]]),
-outline("R2", "M2", "2026-11-12", "Midterm 2 review", ["Practice exam on 3.1–3.7", "Your notecard: what to put on it"], [["Paul: Calculus I notes", P1]], true),
-outline("3.9", "M3", "2026-11-15", "Derivatives of logs and exponentials", ["d/dx ln x and log_b x", "d/dx b^x", "Logarithmic differentiation"], [["Paul: Derivatives of Exponential and Logarithm Functions", P1 + "DiffExpLogFcns.aspx"], ["Paul: Logarithmic Differentiation", P1 + "LogDiff.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]]),
-outline("3.10", "M3", "2026-11-17", "Derivatives of inverse trig functions", ["d/dx arcsin x, arccos x, arctan x", "With the chain rule", "Derivatives of inverse functions in general"], [["Paul: Derivatives of Inverse Trig Functions", P1 + "DiffInvTrigFcns.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]]),
-outline("3.11", "M3", "2026-11-19", "Related rates", ["The four-step method", "Expanding circles and spheres", "Ladders and right triangles", "Cones and filling tanks"], [["Paul: Related Rates", P1 + "RelatedRates.aspx"], ["Khan: Applications of derivatives", KA_APP]], true),
+/* ================= the rest of Chapter 3 ================= */
+/* ================= 3.5 ================= */
+{ id: "3.5", block: "M2", date: "2026-11-01", title: "Derivatives of trigonometric functions", covers: "Sec 3.5", test: "Problem set", flash: "rules2",
+  topics: ["Derivatives of sin x and cos x", "The other four trig derivatives", "Trig with the product and quotient rules", "The limit sin x / x → 1"],
+  links: [["Paul: Derivatives of Trig Functions", P1 + "DiffTrigFcns.aspx"], ["Khan: Derivatives, definition and basic rules", KA_DER]],
+  parts: [
+    { t: "sin and cos", h: rule(DD("sin(x)") + " = " + M("cos(x)") + " &nbsp;&nbsp; " + DD("cos(x)") + " = " + M("-sin(x)")) +
+      "<p>Picture the graph of sin x: where it peaks (slope 0), cos x is 0; where it climbs fastest through 0, cos x is 1. The minus on the derivative of cos is the one people forget.</p>" +
+      "<p>These come from two limits, which Section 3.5 proves: " + LIM("<i>x</i>→0", FR("sin <i>x</i>", "<i>x</i>")) + " = 1 and " + LIM("<i>x</i>→0", FR("cos <i>x</i> − 1", "<i>x</i>")) + " = 0. Angles are in radians.</p>" },
+    { t: "The other four", h: tbl(["Function", "Derivative"], [[M("tan(x)"), M("sec(x)^2")], [M("cot(x)"), M("-csc(x)^2")], [M("sec(x)"), M("sec(x)tan(x)")], [M("csc(x)"), M("-csc(x)cot(x)")]]) +
+      "<p>Each comes from writing the function with sin and cos and using the quotient rule. For tan x = sin x / cos x: (cos x · cos x − sin x · (−sin x))/cos²x = 1/cos²x = sec²x.</p>" +
+      rule("The ones starting with “co” (cos, cot, csc) all get a minus sign.") },
+    { t: "With the product and quotient rules", h: steps([DD("x^2 sin(x)") + ": product rule", "= 2x sin x + x² cos x"]) +
+      steps([DD("sin(x)/(1 + cos(x))") + ": quotient rule", "Top: cos x(1 + cos x) − sin x(−sin x) = cos x + cos²x + sin²x = cos x + 1", "So the derivative is (1 + cos x)/(1 + cos x)² = 1/(1 + cos x)"]) +
+      rule("sin²x + cos²x = 1 tidies up a lot of trig derivatives. Look for it.") },
+    { t: "Limits like sin 3x / x", h: "<p>Make the inside of the sine match the bottom:</p>" +
+      steps([LIM("<i>x</i>→0", FR("sin 3<i>x</i>", "<i>x</i>")) + " = " + LIM("<i>x</i>→0", "3 · " + FR("sin 3<i>x</i>", "3<i>x</i>")), "As x → 0, 3x → 0 too, so sin 3x / 3x → 1", "= 3"]) },
+    { t: "Higher derivatives go in a circle", h: steps(["f = sin x", "f′ = cos x", "f″ = −sin x", "f‴ = −cos x", "f⁗ = sin x, and it starts over"]) +
+      "<p>So the 4th, 8th, 12th, … derivatives of sin x are all sin x. For the 35th: 35 = 32 + 3, so it’s the same as the 3rd, −cos x.</p>" }
+  ],
+  probs: [
+    { k: "d", q: "x^2 sin(x)", type: "expr", ans: "2x sin(x) + x^2 cos(x)", hint: "Product rule.", sol: ["f = x², f′ = 2x; g = sin x, g′ = cos x", "2x sin x + x² cos x"] },
+    { k: "d", q: "3cos(x) - 5tan(x)", type: "expr", ans: "-3sin(x) - 5sec(x)^2", hint: "Term by term. Watch the minus on cos.", sol: ["3cos x → −3 sin x", "−5 tan x → −5 sec²x"] },
+    { k: "d", q: "sec(x) + cot(x)", type: "expr", ans: "sec(x)tan(x) - csc(x)^2", hint: "Both are in the table.", sol: ["sec x → sec x tan x", "cot x → −csc²x"] },
+    { k: "d", q: "sin(x)/x", type: "expr", ans: "(x cos(x) - sin(x))/x^2", hint: "Quotient rule: low d-high minus high d-low.", sol: ["(x · cos x − sin x · 1)/x²", "(x cos x − sin x)/x²"] },
+    { k: "d", q: "e^x cos(x)", type: "expr", ans: "e^x cos(x) - e^x sin(x)", hint: "Product rule.", sol: ["eˣ · cos x + eˣ · (−sin x)", "eˣ cos x − eˣ sin x"] },
+    { k: "d", q: "sin(x)cos(x)", type: "expr", ans: "cos(x)^2 - sin(x)^2", hint: "Product rule with f = sin x, g = cos x.", sol: ["cos x · cos x + sin x · (−sin x)", "cos²x − sin²x (which is cos 2x)"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", FR("sin 4<i>x</i>", "<i>x</i>")) + ".", type: "number", ans: "4", hint: "Multiply and divide by 4.", sol: ["4 · sin 4x / 4x", "sin 4x / 4x → 1", "= 4"] },
+    { k: "txt", text: "Find the equation of the tangent line to " + '<span class="m"><i>y</i> = sin <i>x</i></span>' + " at x = 0. Type the right side: y = …", type: "expr", ans: "x", hint: "sin 0 = 0 and the slope is cos 0.", sol: ["Point (0, 0); slope cos 0 = 1", "y = 0 + 1(x − 0) = x"] },
+    { k: "txt", text: "Find " + '<span class="m"><i>f</i>″(<i>x</i>)</span>' + " for " + fx("tan(x)") + ".", type: "expr", ans: "2sec(x)^2 tan(x)", hint: "f′ = sec²x = (sec x)². Use the chain rule, or the product rule on sec x · sec x.", sol: ["f′ = sec²x = sec x · sec x", "f″ = sec x tan x · sec x + sec x · sec x tan x", "= 2 sec²x tan x"] }
+  ]
+},
+/* ================= 3.6 ================= */
+{ id: "3.6", block: "M2", date: "2026-11-03", title: "Derivatives as rates of change", covers: "Sec 3.6", test: "Problem set",
+  topics: ["Velocity and acceleration", "Speed versus velocity", "Objects thrown up", "Marginal cost"],
+  links: [["Paul: Rates of Change", P1 + "RateOfChange.aspx"], ["Khan: Applications of derivatives", KA_APP]],
+  parts: [
+    { t: "Position, velocity, acceleration", h: tbl(["Quantity", "Formula", "Means"], [["Position", "s(t)", "where it is"], ["Velocity", "v(t) = s′(t)", "how fast and which way (sign = direction)"], ["Speed", "|v(t)|", "how fast, no direction"], ["Acceleration", "a(t) = v′(t) = s″(t)", "how the velocity is changing"]]) +
+      rule("At rest: v = 0. Moving forward (right or up): v > 0. Backward: v < 0.") },
+    { t: "Worked example", h: "<p>" + '<span class="m"><i>s</i>(<i>t</i>) = <i>t</i><sup>3</sup> − 6<i>t</i><sup>2</sup> + 9<i>t</i></span>' + " meters, t ≥ 0.</p>" +
+      steps(["v(t) = 3t² − 12t + 9 = 3(t − 1)(t − 3)", "At rest when v = 0: t = 1 and t = 3", "Sign of v: positive before 1, negative between 1 and 3, positive after 3. So it moves right, then left, then right.", "a(t) = 6t − 12"]) },
+    { t: "Speeding up or slowing down", h: tbl(["v and a", "The object is"], [["same sign", "speeding up"], ["opposite signs", "slowing down"]]) +
+      steps(["Same example at t = 2: v(2) = 12 − 24 + 9 = −3, a(2) = 0: neither, for that instant", "At t = 1.5: v = −2.25, a = −3. Same sign: speeding up (in the negative direction)."]) },
+    { t: "Thrown up in the air", h: "<p>In feet: " + '<span class="m"><i>s</i>(<i>t</i>) = −16<i>t</i><sup>2</sup> + <i>v</i><sub>0</sub><i>t</i> + <i>s</i><sub>0</sub></span>' + ", where v₀ is the starting velocity and s₀ the starting height.</p>" +
+      steps(["s(t) = −16t² + 64t + 80", "v(t) = −32t + 64. Highest point when v = 0: t = 2", "Max height: s(2) = −64 + 128 + 80 = 144 ft", "Hits the ground when s = 0: t² − 4t − 5 = 0, so t = 5", "Velocity on impact: v(5) = −160 + 64 = −96 ft/s (down)"]) },
+    { t: "Marginal cost", h: "<p>If C(x) is the cost to make x items, <b>marginal cost</b> C′(x) is about the cost of making one more. <b>Average cost</b> is C(x)/x.</p>" +
+      steps(["C(x) = 1000 + 5x + 0.01x²", "C′(x) = 5 + 0.02x, so C′(100) = 7: the 101st item costs about $7", "Average cost at 100: C(100)/100 = 1600/100 = $16 per item"]) }
+  ],
+  probs: [
+    { k: "txt", text: "A particle has position " + '<span class="m"><i>s</i>(<i>t</i>) = <i>t</i><sup>3</sup> − 6<i>t</i><sup>2</sup> + 9<i>t</i></span>' + " m. Find its velocity at t = 2.", type: "number", ans: "-3", hint: "v = s′.", sol: ["v(t) = 3t² − 12t + 9", "v(2) = 12 − 24 + 9 = −3 m/s"] },
+    { k: "txt", text: "Same particle: find its acceleration at t = 2.", type: "number", ans: "0", hint: "a = v′.", sol: ["a(t) = 6t − 12", "a(2) = 0"] },
+    { k: "txt", text: "Same particle: when is it at rest? Type the times separated by a comma.", type: "set", ans: "1, 3", hint: "Solve v(t) = 0.", sol: ["3t² − 12t + 9 = 3(t − 1)(t − 3) = 0", "t = 1 and t = 3"] },
+    { k: "txt", text: "At some moment, v = −3 m/s and a = 4 m/s². Is the object speeding up or slowing down?", type: "choice", opts: ["Speeding up", "Slowing down"], ans: 1, sol: ["v and a have opposite signs, so it’s slowing down."] },
+    { k: "txt", text: "A ball’s height is " + '<span class="m"><i>s</i>(<i>t</i>) = −16<i>t</i><sup>2</sup> + 64<i>t</i> + 80</span>' + " ft. What is its maximum height?", type: "number", ans: "144", hint: "Highest when v = 0.", sol: ["v = −32t + 64 = 0 at t = 2", "s(2) = −64 + 128 + 80 = 144 ft"] },
+    { k: "txt", text: "Same ball: at what time does it hit the ground?", type: "number", ans: "5", hint: "Solve s(t) = 0. Divide by −16 first.", sol: ["−16t² + 64t + 80 = 0 → t² − 4t − 5 = 0", "(t − 5)(t + 1) = 0, and t ≥ 0", "t = 5 s"] },
+    { k: "txt", text: "Same ball: what is its velocity when it hits the ground?", type: "number", ans: "-96", hint: "v(5).", sol: ["v(5) = −32(5) + 64 = −96 ft/s"] },
+    { k: "txt", text: "C(x) = 1000 + 5x + 0.01x² dollars. Find the marginal cost at x = 100.", type: "number", ans: "7", hint: "C′(x).", sol: ["C′(x) = 5 + 0.02x", "C′(100) = 7 dollars per item"] },
+    { k: "txt", text: "Same C(x): find the average cost per item at x = 100.", type: "number", ans: "16", hint: "C(100) / 100.", sol: ["C(100) = 1000 + 500 + 100 = 1600", "1600/100 = 16 dollars per item"] }
+  ]
+},
+/* ================= 3.7 ================= */
+{ id: "3.7", block: "M2", date: "2026-11-05", title: "The chain rule", covers: "Sec 3.7", test: "Problem set", star: true, flash: "rules2",
+  topics: ["Outside and inside functions", "The chain rule with powers, trig and e^x", "Chains of three", "Chain rule with the product and quotient rules"],
+  links: [["Paul: Chain Rule", P1 + "ChainRule.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]],
+  parts: [
+    { t: "Outside and inside", h: "<p>" + M("(x^2 + 1)^5") + " is a function inside a function: the <b>inside</b> is x² + 1, the <b>outside</b> is ( )⁵.</p>" +
+      rule('<span class="m"><i>f</i>(<i>g</i>(<i>x</i>))′ = <i>f</i>′(<i>g</i>(<i>x</i>)) · <i>g</i>′(<i>x</i>)</span><br>“Derivative of the outside, with the inside left alone, times the derivative of the inside.”') +
+      steps(["Outside ( )⁵ → 5( )⁴, inside left alone: 5(x² + 1)⁴", "Times the inside’s derivative: 2x", "= 10x(x² + 1)⁴"]) },
+    { t: "Powers and roots", h: steps([DD("sqrt(3x + 1)") + ": outside √( ) = ( )^(1/2)", "(1/2)(3x + 1)^(−1/2) · 3", "= 3/(2√(3x + 1))"]) +
+      steps([DD("1/(x^2 + 1)^3") + ": rewrite as (x² + 1)^(−3)", "−3(x² + 1)^(−4) · 2x", "= −6x/(x² + 1)⁴"]) +
+      rule("A 1 over a power is a negative power. No quotient rule needed.") },
+    { t: "Trig and e", h: tbl(["Function", "Outside → derivative", "× inside′", "Answer"], [
+        [M("sin(5x)"), "cos( )", "5", M("5cos(5x)")],
+        [M("e^(x^2)"), "e^( )", "2x", M("2x e^(x^2)")],
+        [M("tan(x^3)"), "sec²( )", "3x²", M("3x^2 sec(x^3)^2")],
+        [M("cos(x)^2") + " = (cos x)²", "2( )", "−sin x", M("-2cos(x)sin(x)")]
+      ]) + rule("cos²x means (cos x)². The outside is the square.") },
+    { t: "Chains of three", h: "<p>Peel from the outside in, multiplying a derivative for each layer:</p>" +
+      steps([DD("sin(4x)^3") + " = (sin(4x))³", "Layer 1, the cube: 3 sin²(4x)", "Layer 2, the sine: cos(4x)", "Layer 3, the 4x: 4", "= 12 sin²(4x) cos(4x)"]) +
+      steps([DD("e^(sin(2x))") + ": e^( ) → e^(sin 2x); sin( ) → cos 2x; 2x → 2", "= 2cos(2x) e^(sin 2x)"]) },
+    { t: "Chain rule inside the product rule", h: steps([DD("x^2 (3x - 1)^4") + ": product rule first", "(x²)′ = 2x", "((3x − 1)⁴)′ = 4(3x − 1)³ · 3 = 12(3x − 1)³", "= 2x(3x − 1)⁴ + 12x²(3x − 1)³"]) +
+      rule("Decide the big structure first (product? quotient? chain?), then handle each piece.") }
+  ],
+  probs: [
+    { k: "d", q: "(x^2 + 1)^5", type: "expr", ans: "10x(x^2 + 1)^4", hint: "Outside ( )⁵, inside x² + 1.", sol: ["5(x² + 1)⁴ · 2x", "10x(x² + 1)⁴"] },
+    { k: "d", q: "sqrt(3x + 1)", type: "expr", ans: "3/(2sqrt(3x + 1))", hint: "(3x + 1)^(1/2).", sol: ["(1/2)(3x + 1)^(−1/2) · 3", "3/(2√(3x + 1))"] },
+    { k: "d", q: "sin(5x)", type: "expr", ans: "5cos(5x)", hint: "Inside 5x has derivative 5.", sol: ["cos(5x) · 5"] },
+    { k: "d", q: "e^(x^2)", type: "expr", ans: "2x e^(x^2)", hint: "e^( ) stays itself; times the inside’s derivative.", sol: ["e^(x²) · 2x"] },
+    { k: "d", q: "cos(x)^2", type: "expr", ans: "-2sin(x)cos(x)", hint: "It’s (cos x)².", sol: ["2(cos x) · (−sin x)", "−2 sin x cos x"] },
+    { k: "d", q: "1/(x^2 + 1)^3", type: "expr", ans: "-6x/(x^2 + 1)^4", hint: "Rewrite as (x² + 1)^(−3).", sol: ["−3(x² + 1)^(−4) · 2x", "−6x/(x² + 1)⁴"] },
+    { k: "d", q: "tan(x^3)", type: "expr", ans: "3x^2 sec(x^3)^2", hint: "Outside tan → sec².", sol: ["sec²(x³) · 3x²"] },
+    { k: "d", q: "sin(4x)^3", type: "expr", ans: "12sin(4x)^2 cos(4x)", hint: "Three layers: cube, sine, 4x.", sol: ["3 sin²(4x) · cos(4x) · 4", "12 sin²(4x) cos(4x)"] },
+    { k: "d", q: "x^2 (3x - 1)^4", type: "expr", ans: "2x(3x - 1)^4 + 12x^2(3x - 1)^3", hint: "Product rule; the chain rule for (3x − 1)⁴.", sol: ["(x²)′ = 2x; ((3x − 1)⁴)′ = 12(3x − 1)³", "2x(3x − 1)⁴ + 12x²(3x − 1)³"] },
+    { k: "d", q: "e^(sin(2x))", type: "expr", ans: "2cos(2x)e^(sin(2x))", hint: "e^( ), then sin( ), then 2x.", sol: ["e^(sin 2x) · cos(2x) · 2"] }
+  ]
+},
+/* ================= 3.8 ================= */
+{ id: "3.8", block: "M3", date: "2026-11-08", title: "Implicit differentiation", covers: "Sec 3.8", test: "Problem set", star: true,
+  topics: ["Differentiating both sides with y as a function of x", "Solving for dy/dx", "Slopes and tangent lines on curves like circles"],
+  links: [["Paul: Implicit Differentiation", P1 + "ImplicitDIff.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]],
+  parts: [
+    { t: "When you can’t solve for y", h: "<p>The circle x² + y² = 25 isn’t one function y = f(x), but it still has a slope at each point. Treat y as some function of x and differentiate both sides.</p>" +
+      rule("Every time you differentiate something with y in it, the chain rule tacks on a dy/dx (written y′). " + DD("x^3") + " = 3x², but the derivative of y³ is 3y² y′.") },
+    { t: "The steps", h: steps(["Differentiate both sides with respect to x. Every y term gets a y′.", "Move all the y′ terms to one side, everything else to the other.", "Factor out y′.", "Divide."]) +
+      "<p><b>Circle:</b> x² + y² = 25</p>" + steps(["2x + 2y y′ = 0", "2y y′ = −2x", "y′ = −x/y", "At (3, 4): y′ = −3/4"]) +
+      "<p>Tangent line there: y = 4 − (3/4)(x − 3), which is y = −(3/4)x + 25/4.</p>" },
+    { t: "Products with y", h: "<p>A term like xy is a product, so it needs the product rule:</p>" +
+      steps(["xy + y³ = 10", "(1 · y + x · y′) + 3y² y′ = 0", "y′(x + 3y²) = −y", "y′ = −y/(x + 3y²)"]) +
+      rule("Slips to watch: forgetting the product rule on xy, and forgetting y′ on y terms. The derivative of a constant (like 10 or 25) is 0.") },
+    { t: "One more", h: "<p>x² + xy − y² = 1 at (2, 3) (check: 4 + 6 − 9 = 1 ✓)</p>" +
+      steps(["2x + (y + xy′) − 2y y′ = 0", "y′(x − 2y) = −2x − y", "y′ = (2x + y)/(2y − x)", "At (2, 3): (4 + 3)/(6 − 2) = 7/4"]) +
+      "<p>Plug in the point only after you’ve solved for y′, or right after differentiating; either works, as long as you differentiate first.</p>" }
+  ],
+  probs: [
+    { k: "txt", text: "Find the slope of " + '<span class="m"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = 25</span>' + " at (3, 4).", type: "number", ans: "-3/4", hint: "y′ = −x/y.", sol: ["2x + 2y y′ = 0, so y′ = −x/y", "At (3, 4): −3/4"] },
+    { k: "txt", text: "Find the slope of " + '<span class="m"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = 25</span>' + " at (−4, 3).", type: "number", ans: "4/3", hint: "Same y′ = −x/y.", sol: ["y′ = −x/y = −(−4)/3 = 4/3"] },
+    { k: "txt", text: "Find the tangent line to " + '<span class="m"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = 25</span>' + " at (3, 4). Type the right side: y = …", type: "expr", ans: "-3x/4 + 25/4", hint: "Slope −3/4 through (3, 4).", sol: ["y = 4 − (3/4)(x − 3)", "y = −(3/4)x + 9/4 + 4 = −(3/4)x + 25/4"] },
+    { k: "txt", text: "Differentiating " + '<span class="m"><i>y</i><sup>3</sup></span>' + " with respect to x gives…", type: "choice", opts: ["3y²", "3y² · dy/dx", "3x²"], ans: 1, sol: ["y is a function of x, so the chain rule adds dy/dx: 3y² y′."] },
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>xy</i> = 6</span>' + " at (2, 3).", type: "number", ans: "-3/2", hint: "Product rule on xy.", sol: ["y + x y′ = 0", "y′ = −y/x", "At (2, 3): −3/2"] },
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>xy</i> + <i>y</i><sup>3</sup> = 10</span>' + " at (9, 1).", type: "number", ans: "-1/12", hint: "y′ = −y/(x + 3y²).", sol: ["y + xy′ + 3y² y′ = 0", "y′ = −y/(x + 3y²)", "At (9, 1): −1/(9 + 3) = −1/12"] },
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>x</i><sup>3</sup> + <i>y</i><sup>3</sup> = 9</span>' + " at (1, 2).", type: "number", ans: "-1/4", hint: "3x² + 3y² y′ = 0.", sol: ["3x² + 3y² y′ = 0", "y′ = −x²/y²", "At (1, 2): −1/4"] },
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>x</i><sup>2</sup> + <i>xy</i> − <i>y</i><sup>2</sup> = 1</span>' + " at (2, 3).", type: "number", ans: "7/4", hint: "Product rule on xy, then collect the y′ terms.", sol: ["2x + y + xy′ − 2y y′ = 0", "y′ = (2x + y)/(2y − x)", "At (2, 3): 7/4"] }
+  ]
+},
+/* ================= R2: Midterm 2 review ================= */
+{ id: "R2", block: "M2", date: "2026-11-12", title: "Midterm 2 review", covers: "Sec 3.1–3.7", test: "Practice exam", star: true,
+  topics: ["Practice exam on 3.1–3.7", "Your notecard: what to put on it", "Also good review for the final"],
+  links: [["Paul: Calculus I notes", P1], ["Paul: Derivatives practice problems", "https://tutorial.math.lamar.edu/Problems/CalcI/DerivativeIntro.aspx"]],
+  parts: [
+    { t: "What’s on it", h: "<p>Midterm 2 (Fri Nov 13) covered 3.1–3.7. It’s past, but all of this is on the final, so the practice test is still worth doing.</p>" +
+      tbl(["Section", "Skill", "Review"], [
+        ["3.1–3.2", "Limit definition of the derivative, tangent lines", '<a href="#/s/3.1">3.1</a>, <a href="#/s/3.2">3.2</a>'],
+        ["3.3–3.4", "Power, product and quotient rules", '<a href="#/s/3.3">3.3</a>, <a href="#/s/3.4">3.4</a>'],
+        ["3.5", "Trig derivatives", '<a href="#/s/3.5">3.5</a>'],
+        ["3.6", "Velocity, acceleration, marginal cost", '<a href="#/s/3.6">3.6</a>'],
+        ["3.7", "The chain rule", '<a href="#/s/3.7">3.7</a>']
+      ]) },
+    { t: "Your notecard", h: "<p>One 4×6 card, handwritten, both sides. Writing it is half the studying.</p>" +
+      steps(["The limit definition: f′(x) = lim (f(x + h) − f(x))/h", "Power, product, quotient and chain rules, each with one tiny example", "The six trig derivatives", "Tangent line: y = f(a) + f′(a)(x − a)", "s, v = s′, a = v′; speeding up when v and a have the same sign"]) },
+    { t: "How to take the practice test", h: steps(["One sitting, timed, no notes except your notecard.", "Do the ones you know first.", "Stuck for 3 minutes? Skip it and come back.", "Every miss goes to your mistake log. Redo those before the final."]) +
+      rule("Aim for 80%. Under that, the mistake log tells you which section to reread.") }
+  ],
+  probs: [
+    { k: "txt", text: "Use the limit definition to find " + '<span class="m"><i>f</i>′(2)</span>' + " for " + fx("x^2 + x") + ".", type: "number", ans: "5", hint: "Expand f(2 + h), subtract f(2), divide by h.", sol: ["f(2 + h) = 4 + 4h + h² + 2 + h", "f(2 + h) − f(2) = 5h + h²", "Divide by h: 5 + h → 5"] },
+    { k: "d", q: "(2x + 1)/(x - 3)", type: "expr", ans: "-7/(x - 3)^2", hint: "Quotient rule.", sol: ["(2(x − 3) − (2x + 1)(1))/(x − 3)²", "(2x − 6 − 2x − 1)/(x − 3)² = −7/(x − 3)²"] },
+    { k: "d", q: "x sin(x)", type: "expr", ans: "sin(x) + x cos(x)", hint: "Product rule.", sol: ["1 · sin x + x · cos x"] },
+    { k: "d", q: "(3x^2 - 2)^4", type: "expr", ans: "24x(3x^2 - 2)^3", hint: "Chain rule.", sol: ["4(3x² − 2)³ · 6x", "24x(3x² − 2)³"] },
+    { k: "txt", text: "Find the tangent line to " + '<span class="m"><i>y</i> = <i>x</i><sup>3</sup></span>' + " at x = 1. Type the right side: y = …", type: "expr", ans: "3x - 2", hint: "Point (1, 1), slope 3x² at 1.", sol: ["Slope 3(1)² = 3, point (1, 1)", "y = 1 + 3(x − 1) = 3x − 2"] },
+    { k: "txt", text: "A particle has position " + '<span class="m"><i>s</i>(<i>t</i>) = <i>t</i><sup>3</sup> − 3<i>t</i></span>' + ". Find its acceleration at t = 2.", type: "number", ans: "12", hint: "a = s″.", sol: ["v = 3t² − 3, a = 6t", "a(2) = 12"] }
+  ],
+  quiz: { minutes: 50, count: 10, name: "Practice test", blurb: "10 problems drawn from 3.1–3.7. Notecard only, no hints. Missed problems go to your mistake log.", pool: [
+    { k: "d", q: "x^3 - 4x + 7", type: "expr", ans: "3x^2 - 4", sol: ["Power rule term by term: 3x² − 4 + 0"] },
+    { k: "d", q: "1/x^2 + 4sqrt(x)", type: "expr", ans: "-2/x^3 + 2/sqrt(x)", sol: ["Rewrite: x^(−2) + 4x^(1/2)", "−2x^(−3) + 2x^(−1/2)", "−2/x³ + 2/√x"] },
+    { k: "d", q: "x^2 e^x", type: "expr", ans: "2x e^x + x^2 e^x", sol: ["Product rule: 2x eˣ + x² eˣ"] },
+    { k: "d", q: "tan(x)/x", type: "expr", ans: "(x sec(x)^2 - tan(x))/x^2", sol: ["Quotient rule: (x sec²x − tan x · 1)/x²"] },
+    { k: "d", q: "sqrt(x^2 + 9)", type: "expr", ans: "x/sqrt(x^2 + 9)", sol: ["(1/2)(x² + 9)^(−1/2) · 2x", "x/√(x² + 9)"] },
+    { k: "d", q: "e^(-2x) cos(x)", type: "expr", ans: "-2e^(-2x) cos(x) - e^(-2x) sin(x)", sol: ["Product rule: (e^(−2x))′ = −2e^(−2x) by the chain rule", "−2e^(−2x) cos x + e^(−2x)(−sin x)"] },
+    { k: "d", q: "sec(3x)", type: "expr", ans: "3sec(3x)tan(3x)", sol: ["sec( ) → sec( ) tan( ), times 3", "3 sec(3x) tan(3x)"] },
+    { k: "d", q: "(x^2 + 1)/(x^2 - 1)", type: "expr", ans: "-4x/(x^2 - 1)^2", sol: ["(2x(x² − 1) − (x² + 1)(2x))/(x² − 1)²", "Top: 2x³ − 2x − 2x³ − 2x = −4x", "−4x/(x² − 1)²"] },
+    { k: "d", q: "cos(x^2 + 1)", type: "expr", ans: "-2x sin(x^2 + 1)", sol: ["−sin(x² + 1) · 2x"] },
+    { k: "txt", text: "Use the limit definition to find " + FP_X + " for " + fx("x^2 - 5x") + ".", type: "expr", ans: "2x - 5", sol: ["f(x + h) − f(x) = 2xh + h² − 5h", "Divide by h: 2x + h − 5", "h → 0: 2x − 5"] },
+    { k: "txt", text: "At which x-values does " + fx("x^3 - 3x^2") + " have a horizontal tangent? Separate them with a comma.", type: "set", ans: "0, 2", sol: ["f′ = 3x² − 6x = 3x(x − 2) = 0", "x = 0, 2"] },
+    { k: "txt", text: "A particle has position " + '<span class="m"><i>s</i>(<i>t</i>) = <i>t</i><sup>3</sup> − 3<i>t</i></span>' + ". Find its velocity at t = 2.", type: "number", ans: "9", sol: ["v = 3t² − 3", "v(2) = 12 − 3 = 9"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", FR("sin 6<i>x</i>", "2<i>x</i>")) + ".", type: "number", ans: "3", sol: ["sin 6x / 2x = 3 · sin 6x / 6x", "→ 3"] },
+    { k: "txt", text: "C(x) = 500 + 20x − 0.05x². Find the marginal cost at x = 100.", type: "number", ans: "10", sol: ["C′(x) = 20 − 0.1x", "C′(100) = 10"] }
+  ] }
+},
+/* ================= 3.9 ================= */
+{ id: "3.9", block: "M3", date: "2026-11-15", title: "Derivatives of logs and exponentials", covers: "Sec 3.9", test: "Problem set", flash: "rules2",
+  topics: ["d/dx ln x and ln of a function", "Log rules first", "Other bases: b^x and log_b x", "Logarithmic differentiation"],
+  links: [["Paul: Derivatives of Exponential and Logarithm Functions", P1 + "DiffExpLogFcns.aspx"], ["Paul: Logarithmic Differentiation", P1 + "LogDiff.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]],
+  parts: [
+    { t: "ln x", h: rule(DD("ln(x)") + " = " + M("1/x") + " &nbsp;&nbsp; and with the chain rule, &nbsp;" + '<span class="m">(ln <i>g</i>)′ = <i>g</i>′/<i>g</i></span>') +
+      steps([DD("ln(x^2 + 1)") + " = 2x/(x² + 1)", DD("ln(sin(x))") + " = cos x / sin x = cot x"]) + "<p>Also " + DD("ln|x|") + " = 1/x, for x positive or negative.</p>" },
+    { t: "Use log rules before differentiating", h: tbl(["Rule", "Example"], [["ln(ab) = ln a + ln b", "ln(x eˣ) = ln x + x"], ["ln(a/b) = ln a − ln b", "ln(x/(x + 1)) = ln x − ln(x + 1)"], ["ln(aⁿ) = n ln a", "ln √(x + 1) = (1/2) ln(x + 1)"]]) +
+      steps([DD("ln(x^3 sqrt(x + 1))") + ": split first, 3 ln x + (1/2) ln(x + 1)", "= 3/x + 1/(2(x + 1))"]) +
+      rule("Splitting the log first turns a nasty chain-and-product problem into two easy terms.") },
+    { t: "Other bases", h: tbl(["Function", "Derivative"], [[M("e^x"), M("e^x")], ["bˣ", "bˣ ln b"], ["log_b x", "1/(x ln b)"]]) +
+      steps([DD("2^x") + " = 2ˣ ln 2", DD("5^(x^2)") + " = 5^(x²) · ln 5 · 2x (chain rule)"]) },
+    { t: "Logarithmic differentiation", h: "<p>For x in both the base and the exponent, like xˣ, none of the rules fit. Take ln of both sides first:</p>" +
+      steps(["y = xˣ", "ln y = x ln x", "Differentiate (implicitly on the left): y′/y = ln x + x · (1/x) = ln x + 1", "y′ = y(ln x + 1) = xˣ(ln x + 1)"]) +
+      "<p>The same trick makes long products and quotients easier: the log turns them into sums.</p>" }
+  ],
+  probs: [
+    { k: "d", q: "ln(x^2 + 1)", type: "expr", ans: "2x/(x^2 + 1)", hint: "g′/g.", sol: ["(x² + 1)′/(x² + 1) = 2x/(x² + 1)"] },
+    { k: "d", q: "x^2 ln(x)", type: "expr", ans: "2x ln(x) + x", hint: "Product rule.", sol: ["2x ln x + x² · (1/x)", "2x ln x + x"] },
+    { k: "d", q: "ln(sin(x))", type: "expr", ans: "cos(x)/sin(x)", hint: "g′/g with g = sin x.", sol: ["cos x / sin x (= cot x)"] },
+    { k: "d", q: "2^x", type: "expr", ans: "2^x ln(2)", hint: "bˣ → bˣ ln b.", sol: ["2ˣ ln 2"] },
+    { k: "d", q: "ln(x^3 sqrt(x + 1))", type: "expr", ans: "3/x + 1/(2(x + 1))", hint: "Split it with log rules first.", sol: ["3 ln x + (1/2) ln(x + 1)", "3/x + 1/(2(x + 1))"] },
+    { k: "d", q: "e^(3x) ln(x)", type: "expr", ans: "3e^(3x)ln(x) + e^(3x)/x", hint: "Product rule; chain rule on e^(3x).", sol: ["3e^(3x) ln x + e^(3x) · (1/x)"] },
+    { k: "d", q: "x^x", type: "expr", ans: "x^x (ln(x) + 1)", hint: "Take ln of both sides: ln y = x ln x.", sol: ["ln y = x ln x", "y′/y = ln x + 1", "y′ = xˣ(ln x + 1)"] },
+    { k: "d", q: "ln(ln(x))", type: "expr", ans: "1/(x ln(x))", pts: [1.2, 1.5, 2, 2.7, 3.5, 5], hint: "g′/g with g = ln x.", sol: ["(1/x)/ln x = 1/(x ln x)"] },
+    { k: "d", q: "5^(x^2)", type: "expr", ans: "2x ln(5) 5^(x^2)", hint: "bᵘ → bᵘ ln b · u′.", sol: ["5^(x²) · ln 5 · 2x"] }
+  ]
+},
+/* ================= 3.10 ================= */
+{ id: "3.10", block: "M3", date: "2026-11-17", title: "Derivatives of inverse trig functions", covers: "Sec 3.10", test: "Problem set", flash: "rules2",
+  topics: ["d/dx arcsin x, arccos x, arctan x", "With the chain rule", "Derivatives of inverse functions in general"],
+  links: [["Paul: Derivatives of Inverse Trig Functions", P1 + "DiffInvTrigFcns.aspx"], ["Khan: Chain rule and other advanced topics", KA_ADV]],
+  parts: [
+    { t: "The three you need", h: tbl(["Function", "Derivative"], [[M("arcsin(x)"), M("1/sqrt(1 - x^2)")], [M("arccos(x)"), M("-1/sqrt(1 - x^2)")], [M("arctan(x)"), M("1/(1 + x^2)")], ["arcsec x", "1/(|x|√(x² − 1))"]]) +
+      rule("arccos is arcsin with a minus sign. arctan has no square root.") },
+    { t: "Where they come from", h: "<p>Implicit differentiation, from 3.8:</p>" +
+      steps(["y = arcsin x means sin y = x", "Differentiate: cos y · y′ = 1, so y′ = 1/cos y", "cos y = √(1 − sin²y) = √(1 − x²)", "So y′ = 1/√(1 − x²)"]) },
+    { t: "With the chain rule", h: steps([DD("arctan(3x)") + " = 1/(1 + (3x)²) · 3 = 3/(1 + 9x²)", DD("arcsin(x^2)") + " = 1/√(1 − (x²)²) · 2x = 2x/√(1 − x⁴)", DD("arctan(e^x)") + " = eˣ/(1 + e^(2x))"]) +
+      rule("Square the whole inside: (3x)² = 9x², not 3x².") },
+    { t: "Inverse functions in general", h: rule('If <span class="m"><i>f</i>(<i>a</i>) = <i>b</i></span>, then <span class="m">(<i>f</i><sup>−1</sup>)′(<i>b</i>) = 1/<i>f</i>′(<i>a</i>)</span>.') +
+      steps(["f(x) = x³ + x. Find (f⁻¹)′(2).", "Which a has f(a) = 2? a = 1 (1 + 1 = 2).", "f′(x) = 3x² + 1, so f′(1) = 4", "(f⁻¹)′(2) = 1/4"]) +
+      "<p>The slopes of a function and its inverse are reciprocals at matching points, because the graphs are mirror images across y = x.</p>" }
+  ],
+  probs: [
+    { k: "d", q: "arctan(3x)", type: "expr", ans: "3/(1 + 9x^2)", hint: "1/(1 + u²) · u′.", sol: ["1/(1 + 9x²) · 3"] },
+    { k: "d", q: "arcsin(x^2)", type: "expr", ans: "2x/sqrt(1 - x^4)", pts: [0.1, 0.3, 0.5, 0.7, 0.8, 0.9], hint: "1/√(1 − u²) · u′ with u = x².", sol: ["1/√(1 − x⁴) · 2x"] },
+    { k: "d", q: "x arctan(x)", type: "expr", ans: "arctan(x) + x/(1 + x^2)", hint: "Product rule.", sol: ["1 · arctan x + x · 1/(1 + x²)"] },
+    { k: "d", q: "arccos(2x)", type: "expr", ans: "-2/sqrt(1 - 4x^2)", pts: [0.05, 0.1, 0.2, 0.3, 0.4, 0.45], hint: "arccos has the minus sign.", sol: ["−1/√(1 − 4x²) · 2"] },
+    { k: "d", q: "arctan(e^x)", type: "expr", ans: "e^x/(1 + e^(2x))", hint: "u = eˣ, u² = e^(2x).", sol: ["1/(1 + e^(2x)) · eˣ"] },
+    { k: "d", q: "arcsin(x)^2", type: "expr", ans: "2arcsin(x)/sqrt(1 - x^2)", pts: [0.1, 0.3, 0.5, 0.7, 0.8, 0.9], hint: "It’s (arcsin x)².", sol: ["2 arcsin x · 1/√(1 − x²)"] },
+    { k: "txt", text: "f(x) = x³ + x. Find " + '<span class="m">(<i>f</i><sup>−1</sup>)′(2)</span>' + ".", type: "number", ans: "1/4", hint: "Find a with f(a) = 2, then 1/f′(a).", sol: ["f(1) = 2, so a = 1", "f′(1) = 3 + 1 = 4", "1/4"] },
+    { k: "txt", text: "f(x) = 2x + eˣ. Find " + '<span class="m">(<i>f</i><sup>−1</sup>)′(1)</span>' + ".", type: "number", ans: "1/3", hint: "f(0) = 1.", sol: ["f(0) = 0 + 1 = 1, so a = 0", "f′(x) = 2 + eˣ, f′(0) = 3", "1/3"] }
+  ]
+},
+/* ================= 3.11 ================= */
+{ id: "3.11", block: "M3", date: "2026-11-19", title: "Related rates", covers: "Sec 3.11", test: "Problem set", star: true,
+  topics: ["The four-step method", "Expanding circles and spheres", "Ladders and right triangles", "Cones and filling tanks"],
+  links: [["Paul: Related Rates", P1 + "RelatedRates.aspx"], ["Khan: Applications of derivatives", KA_APP]],
+  parts: [
+    { t: "The method", h: steps(["<b>Draw it</b> and name the quantities that change (r, x, h…). Write what you know and what you want, as rates: dr/dt = 2, find dA/dt.", "<b>Find an equation</b> linking the quantities (area, Pythagoras, volume, similar triangles).", "<b>Differentiate both sides with respect to t.</b> Every variable gets its own d/dt (implicit differentiation, 3.8).", "<b>Plug in</b> the numbers for that moment, and solve."]) +
+      rule("Plug in numbers only after you differentiate. If you plug in r = 10 first, r stops changing and its rate disappears.") },
+    { t: "Circles and spheres", h: steps(["A ripple’s radius grows 2 cm/s. How fast is the area growing when r = 10?", "A = πr²", "dA/dt = 2πr · dr/dt", "= 2π(10)(2) = 40π cm²/s"]) +
+      steps(["A balloon gains 100 cm³/s. How fast is the radius growing when r = 5?", "V = (4/3)πr³", "dV/dt = 4πr² · dr/dt", "100 = 4π(25) dr/dt, so dr/dt = 1/π cm/s"]) },
+    { t: "Ladders", h: "<p>A 10 ft ladder leans on a wall. The bottom slides away at 2 ft/s. How fast does the top slide down when the bottom is 6 ft out?</p>" +
+      steps(["x = bottom’s distance from the wall, y = top’s height. x² + y² = 100.", "2x dx/dt + 2y dy/dt = 0", "When x = 6: y = √(100 − 36) = 8", "2(6)(2) + 2(8) dy/dt = 0, so dy/dt = −24/16 = −1.5 ft/s", "Negative: the top is moving down."]) },
+    { t: "Cones: use similar triangles first", h: "<p>A cone-shaped tank, point down, is 4 ft tall with a top radius of 2 ft. Water flows in at 3 ft³/min. How fast is the depth rising when it’s 2 ft deep?</p>" +
+      steps(["Water forms a smaller cone: depth h, radius r. Similar triangles: r/h = 2/4, so r = h/2.", "V = (1/3)πr²h = (1/3)π(h/2)²h = πh³/12 (only h now)", "dV/dt = (πh²/4) dh/dt", "3 = (π · 4/4) dh/dt, so dh/dt = 3/π ft/min"]) +
+      rule("Get rid of the variable you don’t have a rate for (here r) before differentiating.") }
+  ],
+  probs: [
+    { k: "txt", text: "A circle’s radius grows at 3 cm/s. How fast is its area growing when r = 5 cm? (Type pi for π.)", type: "number", ans: "30pi", hint: "dA/dt = 2πr dr/dt.", sol: ["A = πr², dA/dt = 2πr dr/dt", "2π(5)(3) = 30π cm²/s"] },
+    { k: "txt", text: "A spherical balloon is inflated at 100 cm³/s. How fast is the radius growing when r = 5 cm?", type: "number", ans: "1/pi", hint: "dV/dt = 4πr² dr/dt.", sol: ["100 = 4π(25) dr/dt", "dr/dt = 100/(100π) = 1/π cm/s"] },
+    { k: "txt", text: "A 13 ft ladder’s bottom slides away from the wall at 2 ft/s. How fast is the top moving when the bottom is 5 ft out? (Down is negative.)", type: "number", ans: "-5/6", hint: "x² + y² = 169; find y when x = 5.", sol: ["y = √(169 − 25) = 12", "2x x′ + 2y y′ = 0: 2(5)(2) + 2(12)y′ = 0", "y′ = −20/24 = −5/6 ft/s"] },
+    { k: "txt", text: "A square’s side grows at 4 in/s. How fast is its area growing when the side is 6 in?", type: "number", ans: "48", hint: "A = s².", sol: ["dA/dt = 2s ds/dt", "2(6)(4) = 48 in²/s"] },
+    { k: "txt", text: "A cube’s edge grows at 2 cm/s. How fast is its volume growing when the edge is 3 cm?", type: "number", ans: "54", hint: "V = s³.", sol: ["dV/dt = 3s² ds/dt", "3(9)(2) = 54 cm³/s"] },
+    { k: "txt", text: "A cone tank, point down, is 6 m tall with top radius 3 m. Water flows in at 2 m³/min. How fast is the depth rising when the water is 4 m deep?", type: "number", ans: "1/(2pi)", hint: "r = h/2 from similar triangles, so V = πh³/12.", sol: ["r/h = 3/6, so r = h/2 and V = πh³/12", "dV/dt = (πh²/4) dh/dt", "2 = (π · 16/4) dh/dt = 4π dh/dt", "dh/dt = 1/(2π) m/min"] },
+    { k: "txt", text: "Two cars leave the same spot at the same time, one driving north at 30 mph and one east at 40 mph. How fast is the distance between them growing?", type: "number", ans: "50", hint: "D² = x² + y² with x = 40t, y = 30t.", sol: ["D² = x² + y², so 2D D′ = 2x x′ + 2y y′", "After t hours: x = 40t, y = 30t, D = 50t", "D′ = (40t · 40 + 30t · 30)/(50t) = 2500t/50t = 50 mph"] },
+    { k: "txt", text: "When do you plug in the numbers for the moment you care about?", type: "choice", opts: ["After differentiating", "Before differentiating", "Either works"], ans: 0, sol: ["Plugging in first freezes a changing quantity, and its rate drops out. Differentiate first."] }
+  ]
+},
 
-/* ================= Chapter 4 (outlines) ================= */
-outline("4.1", "M3", "2026-11-22", "Maxima and minima", ["Absolute and local extrema", "Critical points", "Finding absolute extrema on a closed interval"], [["Paul: Critical Points", P1 + "CriticalPoints.aspx"], ["Paul: Finding Absolute Extrema", P1 + "AbsExtrema.aspx"], ["Khan: Analyzing functions", KA_ANA]], true),
-outline("4.3", "M3", "2026-11-29", "What derivatives tell us", ["Increasing and decreasing", "First derivative test", "Concavity and inflection points", "Second derivative test"], [["Paul: The Shape of a Graph, Part I", P1 + "ShapeofGraphPtI.aspx"], ["Paul: The Shape of a Graph, Part II", P1 + "ShapeofGraphPtII.aspx"], ["Khan: Analyzing functions", KA_ANA]]),
-outline("4.4", "FX", "2026-12-01", "Graphing functions", ["Putting it together: domain, intercepts, asymptotes", "Signs of f′ and f″", "Sketching the graph"], [["Paul: The Shape of a Graph, Part II", P1 + "ShapeofGraphPtII.aspx"], ["Khan: Analyzing functions", KA_ANA]]),
-outline("R3", "M3", "2026-12-03", "Midterm 3 review", ["Practice exam on 3.8–3.11, 4.1, 4.3", "Your notecard"], [["Paul: Calculus I notes", P1]], true),
-outline("4.5", "FX", "2026-12-06", "Optimization problems", ["Setting up: the quantity to optimize and the constraint", "One variable, then critical points", "Checking it’s really a max or min"], [["Paul: Optimization", P1 + "Optimization.aspx"], ["Paul: More Optimization Problems", P1 + "MoreOptimization.aspx"], ["Khan: Applications of derivatives", KA_APP]], true),
-outline("4.6", "FX", "2026-12-08", "Linear approximation and differentials (optional)", ["The tangent line as an approximation", "Estimating values like √4.1", "Differentials dy = f′(x) dx"], [["Paul: Linear Approximations", P1 + "LinearApproximations.aspx"], ["Paul: Differentials", P1 + "Differentials.aspx"], ["Khan: Applications of derivatives", KA_APP]]),
-outline("4.7", "FX", "2026-12-10", "L’Hôpital’s rule", ["0/0 and ∞/∞ forms", "Rewriting 0·∞ and ∞ − ∞", "Exponent forms with logs"], [["Paul: L’Hospital’s Rule", P1 + "LHospitalsRule.aspx"], ["Khan: Applications of derivatives", KA_APP]]),
-outline("RF", "FX", "2026-12-16", "Final exam review", ["Cumulative practice exam", "Limits, derivative rules, applications"], [["Paul: Calculus I notes", P1]], true),
+/* ================= Chapter 4 ================= */
+/* ================= 4.1 ================= */
+{ id: "4.1", block: "M3", date: "2026-11-22", title: "Maxima and minima", covers: "Sec 4.1", test: "Problem set", star: true,
+  topics: ["Absolute and local extrema", "Critical points", "Finding absolute extrema on a closed interval"],
+  links: [["Paul: Critical Points", P1 + "CriticalPoints.aspx"], ["Paul: Finding Absolute Extrema", P1 + "AbsExtrema.aspx"], ["Khan: Analyzing functions", KA_ANA]],
+  parts: [
+    { t: "Absolute and local", h: tbl(["Word", "Means"], [["Absolute max", "the highest value f reaches on the whole interval"], ["Local max", "higher than everything nearby (a hilltop)"], ["Absolute / local min", "the same, lowest"]]) +
+      rule("<b>Extreme Value Theorem:</b> if f is continuous on a closed interval [a, b], it has an absolute max and an absolute min there.") },
+    { t: "Critical points", h: "<p>A <b>critical point</b> is an x in the domain where f′(x) = 0 or f′(x) doesn’t exist. Local maxes and mins can only happen there.</p>" +
+      steps([fx("x^3 - 3x") + ": f′ = 3x² − 3 = 0 at x = ±1", '<span class="m"><i>f</i>(<i>x</i>) = <i>x</i><sup>2/3</sup></span>' + ": f′ = (2/3)x^(−1/3) is undefined at x = 0, so 0 is a critical point (a cusp)"]) +
+      "<p>Not every critical point is a max or min: " + M("x^3") + " has f′(0) = 0, but it keeps climbing through 0.</p>" },
+    { t: "The closed interval method", h: steps(["Find the critical points inside (a, b).", "Evaluate f at each of them and at both endpoints a and b.", "The biggest value is the absolute max; the smallest is the absolute min."]) +
+      steps([fx("x^3 - 3x") + " on [0, 3]", "Critical points: x = ±1; only 1 is inside", "f(0) = 0, f(1) = −2, f(3) = 27 − 9 = 18", "Absolute max 18 at x = 3; absolute min −2 at x = 1"]) +
+      rule("Don’t forget the endpoints. On a closed interval, they often win.") }
+  ],
+  probs: [
+    { k: "txt", text: "Find the critical points of " + fx("x^3 - 12x") + ". Separate them with a comma.", type: "set", ans: "-2, 2", hint: "Solve f′(x) = 0.", sol: ["f′ = 3x² − 12 = 0", "x² = 4, x = ±2"] },
+    { k: "txt", text: "Find the critical points of " + fx("x^4 - 2x^2") + ".", type: "set", ans: "-1, 0, 1", hint: "Factor 4x³ − 4x.", sol: ["f′ = 4x³ − 4x = 4x(x − 1)(x + 1) = 0", "x = −1, 0, 1"] },
+    { k: "txt", text: "Find the absolute maximum value of " + fx("x^3 - 3x") + " on [0, 3].", type: "number", ans: "18", hint: "Check x = 1 and both endpoints.", sol: ["f(0) = 0, f(1) = −2, f(3) = 18", "Max: 18"] },
+    { k: "txt", text: "Find the absolute minimum value of " + fx("x^3 - 3x") + " on [0, 3].", type: "number", ans: "-2", hint: "Same three values.", sol: ["Min: f(1) = −2"] },
+    { k: "txt", text: "Find the absolute maximum value of " + fx("x^2 - 4x + 1") + " on [0, 5].", type: "number", ans: "6", hint: "Critical point x = 2, plus the endpoints.", sol: ["f′ = 2x − 4 = 0 at x = 2", "f(0) = 1, f(2) = −3, f(5) = 6", "Max: 6"] },
+    { k: "txt", text: "Find the absolute minimum value of " + fx("x + 4/x") + " on [1, 4].", type: "number", ans: "4", hint: "f′ = 1 − 4/x².", sol: ["1 − 4/x² = 0 at x = 2", "f(1) = 5, f(2) = 4, f(4) = 5", "Min: 4"] },
+    { k: "txt", text: "Find the critical point of " + fx("x e^(-x)") + ".", type: "number", ans: "1", hint: "Product rule, then factor out e^(−x).", sol: ["f′ = e^(−x) − x e^(−x) = (1 − x)e^(−x)", "e^(−x) is never 0, so x = 1"] },
+    { k: "txt", text: "Find the absolute maximum value of " + fx("sin(x) + cos(x)") + " on [0, π].", type: "number", ans: "sqrt(2)", hint: "cos x − sin x = 0 where tan x = 1.", sol: ["f′ = cos x − sin x = 0 at x = π/4", "f(0) = 1, f(π/4) = √2/2 + √2/2 = √2, f(π) = −1", "Max: √2"] },
+    { k: "txt", text: "For " + fx("x^3") + ", x = 0 is…", type: "choice", opts: ["a local max", "a local min", "a critical point that is neither"], ans: 2, sol: ["f′(0) = 0, so it’s a critical point.", "But f′ = 3x² is positive on both sides: f keeps rising. Neither."] }
+  ]
+},
+/* ================= 4.3 ================= */
+{ id: "4.3", block: "M3", date: "2026-11-29", title: "What derivatives tell us", covers: "Sec 4.3", test: "Problem set", star: true, flash: "shape",
+  topics: ["Increasing and decreasing", "First derivative test", "Concavity and inflection points", "Second derivative test"],
+  links: [["Paul: The Shape of a Graph, Part I", P1 + "ShapeofGraphPtI.aspx"], ["Paul: The Shape of a Graph, Part II", P1 + "ShapeofGraphPtII.aspx"], ["Khan: Analyzing functions", KA_ANA]],
+  parts: [
+    { t: "f′ says up or down", h: tbl(["On an interval", "f is"], [["f′ > 0", "increasing"], ["f′ < 0", "decreasing"]]) +
+      "<p>To find where: get the critical points, then test the sign of f′ in each piece between them (a <b>sign chart</b>).</p>" +
+      steps([fx("x^3 - 3x^2 - 9x + 1"), "f′ = 3x² − 6x − 9 = 3(x − 3)(x + 1): critical points −1 and 3", "Test x = −2: f′ = 3(−5)(−1) > 0. x = 0: 3(−3)(1) < 0. x = 4: 3(1)(5) > 0.", "Increasing on (−∞, −1) and (3, ∞); decreasing on (−1, 3)"]) },
+    { t: "First derivative test", h: tbl(["f′ changes from", "At that critical point"], [["+ to −", "local max"], ["− to +", "local min"], ["doesn’t change", "neither"]]) +
+      steps(["Same f: + to − at x = −1, so a local max: f(−1) = −1 − 3 + 9 + 1 = 6", "− to + at x = 3, so a local min: f(3) = 27 − 27 − 27 + 1 = −26"]) },
+    { t: "f″ says the bend", h: tbl(["f″", "Graph is", "Looks like"], [["> 0", "concave up", "a cup ∪"], ["< 0", "concave down", "a cap ∩"]]) +
+      "<p>An <b>inflection point</b> is where the concavity switches, so f″ changes sign there.</p>" +
+      steps(["Same f: f″ = 6x − 6, zero at x = 1", "f″ < 0 before 1, > 0 after: inflection point at x = 1"]) },
+    { t: "Second derivative test", h: "<p>A faster test at a critical point c where f′(c) = 0:</p>" + tbl(["f″(c)", "Then"], [["> 0 (cup)", "local min"], ["< 0 (cap)", "local max"], ["= 0", "no conclusion: use the first derivative test"]]) +
+      steps(["Same f: f″(3) = 12 > 0: local min at 3 ✓", "f″(−1) = −12 < 0: local max at −1 ✓"]) },
+    { t: "Reading the graph of f′", h: "<p>WAMAP often shows you f′ and asks about f. Read it like this:</p>" +
+      tbl(["The graph of f′…", "tells you f…"], [["is above the axis", "is increasing"], ["crosses from above to below", "has a local max there"], ["crosses from below to above", "has a local min there"], ["is going uphill", "is concave up"], ["has a peak or valley", "has an inflection point there"]]) +
+      rule("Touching the axis without crossing (like (x + 2)² does at −2) isn’t a max or min of f.") }
+  ],
+  probs: [
+    { k: "txt", text: "For " + fx("x^3 - 3x^2 - 9x + 1") + ", at what x is there a local maximum?", type: "number", ans: "-1", hint: "f′ = 3(x − 3)(x + 1). Where does it go from + to −?", sol: ["f′ is + before −1 and − after", "Local max at x = −1"] },
+    { k: "txt", text: "Same f: what is the local minimum value?", type: "number", ans: "-26", hint: "f′ goes − to + at x = 3. Find f(3).", sol: ["f(3) = 27 − 27 − 27 + 1 = −26"] },
+    { k: "txt", text: "Same f: at what x is the inflection point?", type: "number", ans: "1", hint: "f″ = 6x − 6.", sol: ["f″ = 6x − 6 = 0 at x = 1, and it changes sign there"] },
+    { k: "txt", text: "Where is " + fx("x^4 - 4x^3") + " decreasing?", type: "choice", opts: ["(−∞, 3)", "(0, 3) only", "(3, ∞)"], ans: 0, sol: ["f′ = 4x³ − 12x² = 4x²(x − 3)", "4x² ≥ 0, so f′ < 0 whenever x < 3 (except the single point x = 0)", "Decreasing on (−∞, 3)"] },
+    { k: "txt", text: "Find the x-values of the inflection points of " + fx("x^4 - 4x^3") + ".", type: "set", ans: "0, 2", hint: "f″ = 12x² − 24x.", sol: ["f″ = 12x(x − 2) = 0 at 0 and 2", "f″ is + before 0, − between, + after 2: both are inflection points"] },
+    { k: "txt", text: "For " + fx("x^3 - 12x") + ", what does the second derivative test say about x = 2?", type: "choice", opts: ["Local min", "Local max", "No conclusion"], ans: 0, sol: ["f′(2) = 12 − 12 = 0", "f″ = 6x, f″(2) = 12 > 0: concave up, so a local min"] },
+    { k: "txt", text: "For " + fx("x e^(-x)") + ", at what x is the inflection point?", type: "number", ans: "2", hint: "f′ = (1 − x)e^(−x). Differentiate again.", sol: ["f″ = −e^(−x) − (1 − x)e^(−x) = (x − 2)e^(−x)", "Zero at x = 2, and it changes sign there"] },
+    { k: "txt", text: "f′(x) = (x − 1)(x + 2)². At what x does f have a local minimum?", type: "number", ans: "1", hint: "Sign chart. (x + 2)² is never negative.", sol: ["x < −2: (−)(+) = −. Between −2 and 1: (−)(+) = −. x > 1: +", "At −2 the sign doesn’t change: nothing there", "− to + at x = 1: local min"] }
+  ]
+},
+/* ================= 4.4 ================= */
+{ id: "4.4", block: "FX", date: "2026-12-01", title: "Graphing functions", covers: "Sec 4.4", test: "Problem set",
+  topics: ["Putting it together: domain, intercepts, symmetry, asymptotes", "Signs of f′ and f″", "Sketching the graph"],
+  links: [["Paul: The Shape of a Graph, Part II", P1 + "ShapeofGraphPtII.aspx"], ["Khan: Analyzing functions", KA_ANA]],
+  parts: [
+    { t: "The checklist", h: tbl(["Step", "Find"], [
+        ["1. Domain", "where f is defined (no dividing by 0, no even roots of negatives, no logs of ≤ 0)"],
+        ["2. Intercepts", "y-intercept f(0); x-intercepts where f = 0"],
+        ["3. Symmetry", "even: f(−x) = f(x), mirror in the y-axis. Odd: f(−x) = −f(x), spun around the origin."],
+        ["4. Asymptotes", "vertical where the bottom is 0 and the top isn’t; horizontal from the limits as x → ±∞ (Chapter 2)"],
+        ["5. f′", "critical points, increasing/decreasing, local max/min (4.3)"],
+        ["6. f″", "concavity and inflection points (4.3)"],
+        ["7. Sketch", "plot the key points, then connect them with the right shape"]
+      ]) },
+    { t: "Worked example: x/(x² + 1)", h: steps(["Domain: all x (the bottom is never 0). Intercept: (0, 0).",
+        "Odd: f(−x) = −x/(x² + 1) = −f(x).",
+        "No vertical asymptote. As x → ±∞, the bottom’s degree is bigger, so y = 0 is a horizontal asymptote.",
+        "f′ = (1 · (x² + 1) − x · 2x)/(x² + 1)² = (1 − x²)/(x² + 1)²: zero at ±1",
+        "f′ < 0, then > 0, then < 0: local min at −1 (value −1/2), local max at 1 (value 1/2)",
+        "f″ = 2x(x² − 3)/(x² + 1)³: zero at 0 and ±√3, and it changes sign at each: three inflection points",
+        "Sketch: comes in along y = 0 from below, dips to (−1, −1/2), rises through (0, 0), peaks at (1, 1/2), settles back toward y = 0."]) },
+    { t: "Vertical asymptote or hole?", h: steps(["(x + 1)/(x² − 1) = (x + 1)/((x − 1)(x + 1))", "At x = 1 the bottom is 0 and the top isn’t: vertical asymptote", "At x = −1 both are 0: the factor cancels, leaving a hole, not an asymptote"]) +
+      rule("Cancel common factors first. Only what’s left on the bottom gives vertical asymptotes.") }
+  ],
+  probs: [
+    { k: "txt", text: "Find the vertical asymptotes of " + fx("(x + 3)/(x^2 - 4)") + ". Separate them with a comma.", type: "set", ans: "-2, 2", hint: "Where is the bottom 0 (and the top not)?", sol: ["x² − 4 = 0 at ±2", "The top x + 3 isn’t 0 at either, so both are asymptotes"] },
+    { k: "txt", text: "Find the vertical asymptote of " + fx("(x + 1)/(x^2 - 1)") + ".", type: "number", ans: "1", hint: "Cancel first.", sol: ["(x + 1)/((x − 1)(x + 1)) = 1/(x − 1) for x ≠ −1", "x = 1 (x = −1 is a hole)"] },
+    { k: "txt", text: "What is the horizontal asymptote of " + fx("(3x^2 - 1)/(x^2 + 4)") + "? Type the y-value.", type: "number", ans: "3", hint: "Same degree top and bottom.", sol: ["Ratio of the leading numbers: 3/1", "y = 3"] },
+    { k: "txt", text: "For " + fx("x/(x^2 + 1)") + ", what is the local maximum value?", type: "number", ans: "1/2", hint: "f′ = (1 − x²)/(x² + 1)².", sol: ["f′ = 0 at x = ±1; + to − at x = 1", "f(1) = 1/2"] },
+    { k: "txt", text: "Same f: list the x-values of the inflection points.", type: "set", ans: "-sqrt(3), 0, sqrt(3)", hint: "f″ = 2x(x² − 3)/(x² + 1)³.", sol: ["f″ = 0 at x = 0 and x² = 3", "x = −√3, 0, √3"] },
+    { k: "txt", text: "Is " + fx("x^3 - 3x") + " even, odd or neither?", type: "choice", opts: ["Even", "Odd", "Neither"], ans: 1, sol: ["f(−x) = −x³ + 3x = −(x³ − 3x) = −f(x): odd"] },
+    { k: "txt", text: "For " + fx("x e^x") + ", at what x is the local minimum?", type: "number", ans: "-1", hint: "f′ = (1 + x)eˣ.", sol: ["f′ = eˣ + xeˣ = (1 + x)eˣ = 0 at x = −1", "− before, + after: local min"] },
+    { k: "txt", text: "How many local extrema (maxes and mins together) does " + fx("x^4 - 2x^2") + " have?", type: "number", ans: "3", hint: "f′ = 4x(x − 1)(x + 1).", sol: ["Critical points −1, 0, 1", "Signs of f′: −, +, −, +", "Min at −1, max at 0, min at 1: three"] }
+  ]
+},
+/* ================= R3: Midterm 3 review ================= */
+{ id: "R3", block: "M3", date: "2026-12-03", title: "Midterm 3 review", covers: "Sec 3.8–3.11, 4.1, 4.3", test: "Practice exam", star: true,
+  topics: ["Practice exam on 3.8–3.11, 4.1, 4.3", "Your notecard", "Midterm 3 is Fri Dec 4 at the start of class"],
+  links: [["Paul: Calculus I notes", P1], ["Paul: Applications of derivatives practice", "https://tutorial.math.lamar.edu/Problems/CalcI/DerivAppsIntro.aspx"]],
+  parts: [
+    { t: "What’s on Midterm 3", h: "<p>Midterm 3 is <b>Fri Dec 4 at the start of class</b> (80 minutes). Your lowest midterm is dropped. Homework can’t be turned in after the night before.</p>" +
+      tbl(["Section", "Skill", "Review"], [
+        ["3.8", "Implicit differentiation, slopes and tangent lines", '<a href="#/s/3.8">3.8</a>'],
+        ["3.9", "ln, bˣ, log_b, logarithmic differentiation", '<a href="#/s/3.9">3.9</a>'],
+        ["3.10", "Inverse trig derivatives, (f⁻¹)′", '<a href="#/s/3.10">3.10</a>'],
+        ["3.11", "Related rates", '<a href="#/s/3.11">3.11</a>'],
+        ["4.1", "Critical points, absolute extrema on [a, b]", '<a href="#/s/4.1">4.1</a>'],
+        ["4.3", "Increasing/decreasing, concavity, both derivative tests", '<a href="#/s/4.3">4.3</a>']
+      ]) },
+    { t: "Your notecard", h: steps(["ln, bˣ, log_b x and the three inverse trig derivatives", "Implicit differentiation: every y gets a y′; product rule on xy", "Related rates: the four steps, and “plug in after differentiating”", "Formulas: circle area, sphere volume (4/3)πr³, cone volume (1/3)πr²h, Pythagoras", "Closed interval method; first and second derivative tests; f″ sign = concavity"]) },
+    { t: "How to take the practice test", h: steps(["One sitting, timed, notecard only.", "Draw a picture for every related-rates problem.", "Make a sign chart for every increasing/decreasing or concavity question.", "Every miss goes to your mistake log. Thursday night: redo them, then sleep."]) +
+      rule("Aim for 80%. Under that, the mistake log tells you which section to reread Thursday.") }
+  ],
+  probs: [
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>x</i><sup>2</sup> + 3<i>xy</i> + <i>y</i><sup>2</sup> = 11</span>' + " at (1, 2).", type: "number", ans: "-8/7", hint: "Product rule on 3xy.", sol: ["2x + 3y + 3xy′ + 2y y′ = 0", "y′ = −(2x + 3y)/(3x + 2y)", "At (1, 2): −(2 + 6)/(3 + 4) = −8/7"] },
+    { k: "d", q: "ln(x^2 + 4)", type: "expr", ans: "2x/(x^2 + 4)", hint: "g′/g.", sol: ["2x/(x² + 4)"] },
+    { k: "d", q: "arctan(2x)", type: "expr", ans: "2/(1 + 4x^2)", hint: "1/(1 + u²) · u′.", sol: ["1/(1 + 4x²) · 2"] },
+    { k: "txt", text: "A circle’s radius grows at 2 cm/s. How fast is its area growing when r = 6 cm?", type: "number", ans: "24pi", hint: "dA/dt = 2πr dr/dt.", sol: ["2π(6)(2) = 24π cm²/s"] },
+    { k: "txt", text: "Find the absolute maximum value of " + fx("x^3 - 6x^2 + 9x") + " on [0, 4].", type: "number", ans: "4", hint: "Critical points 1 and 3, plus the endpoints.", sol: ["f′ = 3(x − 1)(x − 3)", "f(0) = 0, f(1) = 4, f(3) = 0, f(4) = 4", "Max: 4"] },
+    { k: "txt", text: "Find the inflection point of " + fx("x^3 - 6x^2") + ". Type its x-value.", type: "number", ans: "2", hint: "f″ = 6x − 12.", sol: ["f″ = 6x − 12 = 0 at x = 2, with a sign change"] }
+  ],
+  quiz: { minutes: 50, count: 10, name: "Practice test", blurb: "10 problems drawn from 3.8–3.11, 4.1 and 4.3. Notecard only, no hints. Missed problems go to your mistake log.", pool: [
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = 100</span>' + " at (6, 8).", type: "number", ans: "-3/4", sol: ["y′ = −x/y = −6/8 = −3/4"] },
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>x</i><sup>2</sup><i>y</i> = 4</span>' + " at (1, 4).", type: "number", ans: "-8", sol: ["2xy + x² y′ = 0", "y′ = −2y/x", "At (1, 4): −8"] },
+    { k: "d", q: "x ln(x)", type: "expr", ans: "ln(x) + 1", sol: ["1 · ln x + x · (1/x) = ln x + 1"] },
+    { k: "d", q: "3^x", type: "expr", ans: "3^x ln(3)", sol: ["bˣ → bˣ ln b: 3ˣ ln 3"] },
+    { k: "d", q: "ln(cos(x))", type: "expr", ans: "-sin(x)/cos(x)", pts: [0.2, 0.5, 0.8, 1, 1.2, 1.4], sol: ["g′/g = −sin x / cos x (= −tan x)"] },
+    { k: "d", q: "arcsin(3x)", type: "expr", ans: "3/sqrt(1 - 9x^2)", pts: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3], sol: ["1/√(1 − 9x²) · 3"] },
+    { k: "d", q: "e^x arctan(x)", type: "expr", ans: "e^x arctan(x) + e^x/(1 + x^2)", sol: ["Product rule: eˣ arctan x + eˣ · 1/(1 + x²)"] },
+    { k: "txt", text: "f(x) = x³ + 2x + 1. Find " + '<span class="m">(<i>f</i><sup>−1</sup>)′(4)</span>' + ".", type: "number", ans: "1/5", sol: ["f(1) = 1 + 2 + 1 = 4, so a = 1", "f′(x) = 3x² + 2, f′(1) = 5", "1/5"] },
+    { k: "txt", text: "A 10 ft ladder’s bottom slides away from the wall at 1 ft/s. How fast is the top moving when the bottom is 6 ft out? (Down is negative.)", type: "number", ans: "-3/4", sol: ["y = √(100 − 36) = 8", "2(6)(1) + 2(8)y′ = 0", "y′ = −12/16 = −3/4 ft/s"] },
+    { k: "txt", text: "A sphere’s radius grows at 0.5 cm/s. How fast is its volume growing when r = 2 cm?", type: "number", ans: "8pi", sol: ["dV/dt = 4πr² dr/dt", "4π(4)(0.5) = 8π cm³/s"] },
+    { k: "txt", text: "Find the absolute minimum value of " + fx("x^3 - 6x^2 + 9x") + " on [0, 4].", type: "number", ans: "0", sol: ["f(0) = 0, f(1) = 4, f(3) = 0, f(4) = 4", "Min: 0"] },
+    { k: "txt", text: "Find the absolute maximum value of " + fx("x^2 e^(-x)") + " on [0, 3].", type: "number", ans: "4/e^2", sol: ["f′ = 2x e^(−x) − x² e^(−x) = x(2 − x)e^(−x): critical points 0, 2", "f(0) = 0, f(2) = 4/e² ≈ 0.541, f(3) = 9/e³ ≈ 0.448", "Max: 4/e²"] },
+    { k: "txt", text: "What is the local minimum value of " + fx("x^3 - 3x^2") + "?", type: "number", ans: "-4", sol: ["f′ = 3x(x − 2): − to + at x = 2", "f(2) = 8 − 12 = −4"] },
+    { k: "txt", text: "Where is " + fx("x^3 - 3x^2") + " concave down?", type: "choice", opts: ["x < 1", "x > 1", "0 < x < 2"], ans: 0, sol: ["f″ = 6x − 6 < 0 when x < 1"] },
+    { k: "txt", text: "f′(c) = 0 and f″(c) = −5. What is at x = c?", type: "choice", opts: ["A local max", "A local min", "An inflection point"], ans: 0, sol: ["Second derivative test: f″(c) < 0 means concave down (a cap), so a local max."] }
+  ] }
+},
+/* ================= 4.5 ================= */
+{ id: "4.5", block: "FX", date: "2026-12-06", title: "Optimization problems", covers: "Sec 4.5", test: "Problem set", star: true,
+  topics: ["Setting up: the quantity to optimize and the constraint", "One variable, then critical points", "Checking it’s really a max or min"],
+  links: [["Paul: Optimization", P1 + "Optimization.aspx"], ["Paul: More Optimization Problems", P1 + "MoreOptimization.aspx"], ["Khan: Applications of derivatives", KA_APP]],
+  parts: [
+    { t: "The steps", h: steps(["<b>Draw it</b> and name the variables.", "<b>Objective:</b> write the formula for what you’re maximizing or minimizing.", "<b>Constraint:</b> write the fixed relationship (the fence length, the volume…) and use it to get the objective down to <b>one</b> variable.", "<b>Domain:</b> which values make physical sense?", "<b>Critical points:</b> set the derivative to 0.", "<b>Check</b> it’s a max or min (endpoints, or the first or second derivative test), and answer the question that was asked."]) },
+    { t: "A fence by a river", h: "<p>400 ft of fence, a rectangle along a river (no fence on the river side). Maximize the area.</p>" +
+      steps(["Two sides x (perpendicular to the river), one side y (parallel)", "Objective: A = xy. Constraint: 2x + y = 400, so y = 400 − 2x", "A(x) = x(400 − 2x) = 400x − 2x², for 0 ≤ x ≤ 200", "A′ = 400 − 4x = 0 at x = 100", "A(0) = A(200) = 0, so x = 100 is the max: y = 200, area 20,000 ft²"]) },
+    { t: "An open box", h: "<p>An open-top box with a square base must hold 32 ft³. Minimize the material.</p>" +
+      steps(["Base x by x, height h", "Objective: S = x² + 4xh (bottom plus four sides). Constraint: x²h = 32, so h = 32/x²", "S(x) = x² + 128/x, for x > 0", "S′ = 2x − 128/x² = 0 → x³ = 64 → x = 4", "S″ = 2 + 256/x³ > 0: a min. Then h = 2 and S = 16 + 32 = 48 ft²"]) },
+    { t: "Closest point", h: "<p>Which point on y = √x is closest to (3, 0)?</p>" +
+      steps(["Distance² from (x, √x) to (3, 0): D = (x − 3)² + x", "Minimizing distance² gives the same point and skips the square root", "D′ = 2(x − 3) + 1 = 0 → x = 5/2", "Point (5/2, √(5/2))"]) +
+      rule("Minimize the square of a distance. Same answer, much easier derivative.") }
+  ],
+  probs: [
+    { k: "txt", text: "Two positive numbers add to 20. What is the largest their product can be?", type: "number", ans: "100", hint: "P = x(20 − x).", sol: ["P = 20x − x², P′ = 20 − 2x = 0 at x = 10", "10 · 10 = 100"] },
+    { k: "txt", text: "With 400 ft of fence along a river (three sides), what is the largest area you can enclose, in ft²?", type: "number", ans: "20000", hint: "A = x(400 − 2x).", sol: ["A′ = 400 − 4x = 0 at x = 100", "y = 200, A = 20,000 ft²"] },
+    { k: "txt", text: "A rectangle has perimeter 40. What is its largest possible area?", type: "number", ans: "100", hint: "2x + 2y = 40, so y = 20 − x.", sol: ["A = x(20 − x), A′ = 20 − 2x = 0 at x = 10", "A square: 10 × 10 = 100"] },
+    { k: "txt", text: "An open-top box with a square base holds 32 ft³. What base side x uses the least material?", type: "number", ans: "4", hint: "S = x² + 128/x.", sol: ["S′ = 2x − 128/x² = 0", "x³ = 64, x = 4"] },
+    { k: "txt", text: "Same box: what is the least material (surface area), in ft²?", type: "number", ans: "48", hint: "h = 32/x².", sol: ["x = 4, h = 2", "S = 16 + 4(4)(2) = 48 ft²"] },
+    { k: "txt", text: "Positive numbers x and y have xy = 16. What is the smallest x + y can be?", type: "number", ans: "8", hint: "S = x + 16/x.", sol: ["S′ = 1 − 16/x² = 0 at x = 4", "y = 4, so S = 8"] },
+    { k: "txt", text: "What is the x-coordinate of the point on " + '<span class="m"><i>y</i> = √<i>x</i></span>' + " closest to (3, 0)?", type: "number", ans: "5/2", hint: "Minimize D = (x − 3)² + x.", sol: ["D′ = 2(x − 3) + 1 = 0", "x = 5/2"] },
+    { k: "txt", text: "A rectangle sits on the x-axis with its top corners on " + '<span class="m"><i>y</i> = 12 − <i>x</i><sup>2</sup></span>' + ". What is its largest area?", type: "number", ans: "32", hint: "Corners at ±x, so A = 2x(12 − x²).", sol: ["A = 24x − 2x³, A′ = 24 − 6x² = 0 at x = 2", "Width 4, height 12 − 4 = 8", "A = 32"] }
+  ]
+},
+/* ================= 4.6 ================= */
+{ id: "4.6", block: "FX", date: "2026-12-08", title: "Linear approximation and differentials (optional)", covers: "Sec 4.6", test: "Problem set",
+  topics: ["The tangent line as an approximation", "Estimating values like √4.1", "Differentials dy = f′(x) dx"],
+  links: [["Paul: Linear Approximations", P1 + "LinearApproximations.aspx"], ["Paul: Differentials", P1 + "Differentials.aspx"], ["Khan: Applications of derivatives", KA_APP]],
+  parts: [
+    { t: "Optional, but quick", h: "<p>HW 4.6 is optional (it’s skipped in class). This takes 15 minutes and the idea shows up elsewhere, so it’s worth a look.</p>" +
+      rule('Near <i>x</i> = <i>a</i>, &nbsp;<span class="m"><i>f</i>(<i>x</i>) ≈ <i>L</i>(<i>x</i>) = <i>f</i>(<i>a</i>) + <i>f</i>′(<i>a</i>)(<i>x</i> − <i>a</i>)</span>: the tangent line.') },
+    { t: "Estimating √4.1", h: steps(["f(x) = √x, and a = 4 because √4 is easy", "f(4) = 2, f′(x) = 1/(2√x), f′(4) = 1/4", "L(x) = 2 + (1/4)(x − 4)", "√4.1 ≈ 2 + (1/4)(0.1) = 2.025 (the real value is 2.02485…)"]) +
+      "<p>√x is concave down, so its tangent line sits above it: this estimate is a bit too big.</p>" },
+    { t: "Differentials", h: "<p>dx is a small change in x; dy = f′(x) dx is the change along the tangent line, which is close to the real change Δy.</p>" +
+      steps(["A sphere’s radius is measured as 10 cm, off by up to 0.1 cm. About how far off is the volume?", "V = (4/3)πr³, dV = 4πr² dr", "dV = 4π(100)(0.1) = 40π ≈ 126 cm³"]) }
+  ],
+  probs: [
+    { k: "txt", text: "Find the linear approximation L(x) of " + fx("sqrt(x)") + " at a = 4. Type L(x).", type: "expr", ans: "2 + (x - 4)/4", hint: "f(4) + f′(4)(x − 4).", sol: ["f(4) = 2, f′(4) = 1/4", "L(x) = 2 + (x − 4)/4"] },
+    { k: "txt", text: "Use it to estimate √4.1.", type: "number", ans: "2.025", hint: "L(4.1).", sol: ["2 + 0.1/4 = 2.025"] },
+    { k: "txt", text: "Estimate " + '<span class="m">(1.02)<sup>5</sup></span>' + " with a linear approximation at a = 1.", type: "number", ans: "1.1", hint: "f(x) = x⁵, f′(1) = 5.", sol: ["L(x) = 1 + 5(x − 1)", "L(1.02) = 1 + 0.1 = 1.1"] },
+    { k: "txt", text: "Estimate sin(0.1) with a linear approximation at a = 0.", type: "number", ans: "0.1", hint: "sin 0 = 0, cos 0 = 1.", sol: ["L(x) = 0 + 1(x − 0) = x", "sin(0.1) ≈ 0.1"] },
+    { k: "txt", text: "Estimate " + '<span class="m">∛8.06</span>' + " with a linear approximation at a = 8.", type: "number", ans: "2.005", hint: "f′(x) = 1/(3x^(2/3)), so f′(8) = 1/12.", sol: ["f(8) = 2, f′(8) = 1/12", "2 + (1/12)(0.06) = 2.005"] },
+    { k: "txt", text: "A sphere’s radius is 10 cm with a possible error of 0.1 cm. Use dV to estimate the error in its volume. (Type pi for π.)", type: "number", ans: "40pi", hint: "dV = 4πr² dr.", sol: ["4π(100)(0.1) = 40π cm³"] },
+    { k: "txt", text: "Is the linear approximation 2.025 for √4.1 too big or too small?", type: "choice", opts: ["Too big", "Too small", "Exact"], ans: 0, sol: ["√x is concave down, so the tangent line lies above the curve: the estimate is too big."] }
+  ]
+},
+/* ================= 4.7 ================= */
+{ id: "4.7", block: "FX", date: "2026-12-10", title: "L’Hôpital’s rule", covers: "Sec 4.7", test: "Problem set",
+  topics: ["0/0 and ∞/∞ forms", "Check the form first", "Rewriting 0·∞ and ∞ − ∞", "Exponent forms with logs"],
+  links: [["Paul: L’Hospital’s Rule", P1 + "LHospitalsRule.aspx"], ["Khan: Applications of derivatives", KA_APP]],
+  parts: [
+    { t: "The rule", h: rule("If plugging in gives 0/0 or ∞/∞, then " + LIM("", FR("<i>f</i>(<i>x</i>)", "<i>g</i>(<i>x</i>)")) + " = " + LIM("", FR("<i>f</i>′(<i>x</i>)", "<i>g</i>′(<i>x</i>)")) + ".") +
+      "<p>Differentiate top and bottom <b>separately</b>. Not the quotient rule.</p>" +
+      steps([LIM("<i>x</i>→0", FR("<i>e</i><sup><i>x</i></sup> − 1", "<i>x</i>")) + ": 0/0", "→ eˣ/1 → 1"]) },
+    { t: "Again, if it’s still 0/0", h: steps([LIM("<i>x</i>→0", FR("1 − cos <i>x</i>", "<i>x</i><sup>2</sup>")) + ": 0/0", "→ sin x/(2x): still 0/0", "→ cos x/2 → 1/2"]) +
+      steps([LIM("<i>x</i>→∞", FR("<i>x</i><sup>2</sup>", "<i>e</i><sup><i>x</i></sup>")) + ": ∞/∞ → 2x/eˣ → 2/eˣ → 0"]) +
+      rule("Check the form before every round. The moment it isn’t 0/0 or ∞/∞, plug in.") },
+    { t: "Check the form first", h: "<p>" + LIM("<i>x</i>→0", FR("<i>x</i> + 1", "<i>x</i> + 2")) + " is 1/2 by plugging in. L’Hôpital would wrongly give 1.</p>" },
+    { t: "0 · ∞ and ∞ − ∞", h: steps(["<b>0 · ∞:</b> " + LIM("<i>x</i>→0<sup>+</sup>", "<i>x</i> ln <i>x</i>") + " = " + LIM("<i>x</i>→0<sup>+</sup>", FR("ln <i>x</i>", "1/<i>x</i>")) + " (−∞/∞)", "→ (1/x)/(−1/x²) = −x → 0"]) +
+      steps(["<b>∞ − ∞:</b> combine into one fraction. " + LIM("<i>x</i>→0", "(1/<i>x</i> − 1/sin <i>x</i>)") + " = " + LIM("<i>x</i>→0", FR("sin <i>x</i> − <i>x</i>", "<i>x</i> sin <i>x</i>")) + ": 0/0", "→ (cos x − 1)/(sin x + x cos x): still 0/0", "→ −sin x/(2cos x − x sin x) → 0/2 = 0"]) },
+    { t: "Powers: 1^∞, 0⁰, ∞⁰", h: steps(["y = (1 + 1/x)ˣ as x → ∞", "ln y = x ln(1 + 1/x) = ln(1 + 1/x)/(1/x): 0/0", "L’Hôpital: → 1/(1 + 1/x) → 1", "So y → e¹ = e"]) +
+      steps(["y = xˣ as x → 0⁺ (0⁰)", "ln y = x ln x → 0 (above)", "y → e⁰ = 1"]) +
+      rule("Last step every time: if ln y → L, then y → e^L.") }
+  ],
+  probs: [
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", FR("sin 3<i>x</i>", "<i>x</i>")) + ".", type: "number", ans: "3", hint: "0/0.", sol: ["L’Hôpital: 3cos 3x / 1 → 3"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→1", FR("ln <i>x</i>", "<i>x</i> − 1")) + ".", type: "number", ans: "1", hint: "ln 1 = 0.", sol: ["0/0: (1/x)/1 → 1"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", FR("1 − cos <i>x</i>", "<i>x</i><sup>2</sup>")) + ".", type: "number", ans: "1/2", hint: "Twice.", sol: ["→ sin x/(2x) → cos x/2 → 1/2"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→∞", FR("<i>x</i><sup>2</sup>", "<i>e</i><sup><i>x</i></sup>")) + ".", type: "number", ans: "0", hint: "∞/∞, twice.", sol: ["→ 2x/eˣ → 2/eˣ → 0"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0<sup>+</sup>", "<i>x</i> ln <i>x</i>") + ".", type: "number", ans: "0", hint: "Rewrite as ln x / (1/x).", sol: ["ln x/(1/x): −∞/∞", "(1/x)/(−1/x²) = −x → 0"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→∞", "(1 + 1/<i>x</i>)<sup><i>x</i></sup>") + ".", type: "number", ans: "e", hint: "Take ln.", sol: ["ln y = ln(1 + 1/x)/(1/x) → 1", "y → e"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0<sup>+</sup>", "<i>x</i><sup><i>x</i></sup>") + ".", type: "number", ans: "1", hint: "ln y = x ln x.", sol: ["ln y = x ln x → 0", "y → e⁰ = 1"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", "(1/<i>x</i> − 1/sin <i>x</i>)") + ".", type: "number", ans: "0", hint: "Combine into one fraction first.", sol: ["(sin x − x)/(x sin x): 0/0", "→ (cos x − 1)/(sin x + x cos x): 0/0", "→ −sin x/(2cos x − x sin x) → 0"] },
+    { k: "txt", text: "Can you use L’Hôpital’s rule on " + LIM("<i>x</i>→0", FR("<i>x</i> + 1", "<i>x</i> + 2")) + "?", type: "choice", opts: ["No: plugging in gives 1/2", "Yes, and the answer is 1", "Yes, and the answer is 1/2"], ans: 0, sol: ["It isn’t 0/0 or ∞/∞, so just plug in: 1/2."] }
+  ]
+},
+/* ================= RF: Final exam review ================= */
+{ id: "RF", block: "FX", date: "2026-12-16", title: "Final exam review", covers: "Everything", test: "Practice exam", star: true,
+  topics: ["Cumulative practice exam", "Limits, derivative rules, applications", "The final is Thu Dec 17, 11:00 AM, DISC 061"],
+  links: [["Paul: Calculus I notes", P1], ["Paul: Calculus I practice problems", "https://tutorial.math.lamar.edu/Problems/CalcI/CalcI.aspx"]],
+  parts: [
+    { t: "What’s on the final", h: "<p>The final is <b>Thursday Dec 17, 11:00 AM–1:00 PM in DISC 061</b> and covers everything. " + EXAM_RULES + "</p>" +
+      tbl(["Chapter", "Skills", "Review"], [
+        ["2", "Limits: algebra, one-sided, infinite, at infinity; continuity", '<a href="#/s/2.3">2.3</a>, <a href="#/s/2.5">2.5</a>, <a href="#/s/2.6">2.6</a>'],
+        ["3.1–3.7", "Limit definition; power, product, quotient, trig, chain rules; rates", '<a href="#/s/R2">R2</a>'],
+        ["3.8–3.11", "Implicit, logs and exponentials, inverse trig, related rates", '<a href="#/s/R3">R3</a>'],
+        ["4.1, 4.3, 4.4", "Extrema, derivative tests, graphing", '<a href="#/s/4.1">4.1</a>, <a href="#/s/4.3">4.3</a>, <a href="#/s/4.4">4.4</a>'],
+        ["4.5, 4.7", "Optimization, L’Hôpital’s rule", '<a href="#/s/4.5">4.5</a>, <a href="#/s/4.7">4.7</a>']
+      ]) },
+    { t: "This week", h: steps(["Redo every open mistake in your <a href=\"#/mistakes\">mistake log</a>.", "Retake the R2 and R3 practice tests (new problems each time).", "Make your notecard: merge your midterm cards, smaller.", "Take this practice final in one sitting, then redo what you missed.", "Wednesday night: stop and sleep."]) },
+    { t: "During the exam", h: steps(["Skim everything first and do the sure ones.", "Derivative problems: decide the structure (product? quotient? chain?) before writing.", "Applications: draw it, write the formula, then differentiate.", "Check the time at the halfway point.", "Before you hand it in: units on rates, every requested part answered."]) }
+  ],
+  probs: [
+    { k: "txt", text: "Find " + LIM("<i>x</i>→4", FR("<i>x</i><sup>2</sup> − 16", "<i>x</i> − 4")) + ".", type: "number", ans: "8", hint: "Factor.", sol: ["(x − 4)(x + 4)/(x − 4) = x + 4 → 8"] },
+    { k: "d", q: "x^3 e^(2x)", type: "expr", ans: "3x^2 e^(2x) + 2x^3 e^(2x)", hint: "Product rule; chain rule on e^(2x).", sol: ["3x² e^(2x) + x³ · 2e^(2x)"] },
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = 25</span>' + " at (4, 3).", type: "number", ans: "-4/3", hint: "y′ = −x/y.", sol: ["−4/3"] },
+    { k: "txt", text: "A square’s side grows at 3 cm/s. How fast is its area growing when the side is 5 cm?", type: "number", ans: "30", hint: "dA/dt = 2s ds/dt.", sol: ["2(5)(3) = 30 cm²/s"] },
+    { k: "txt", text: "Two positive numbers add to 30. What is their largest possible product?", type: "number", ans: "225", hint: "P = x(30 − x).", sol: ["x = 15", "15 · 15 = 225"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", FR("<i>e</i><sup>3<i>x</i></sup> − 1", "<i>x</i>")) + ".", type: "number", ans: "3", hint: "0/0.", sol: ["L’Hôpital: 3e^(3x)/1 → 3"] }
+  ],
+  quiz: { minutes: 90, count: 14, name: "Practice final", blurb: "14 problems drawn from the whole course. Notecard only, no hints. Missed problems go to your mistake log.", pool: [
+    { k: "txt", text: "Find " + LIM("<i>x</i>→∞", FR("5<i>x</i><sup>3</sup> − <i>x</i>", "2<i>x</i><sup>3</sup> + 7")) + ".", type: "number", ans: "5/2", sol: ["Same degree: 5/2"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→9", FR("√<i>x</i> − 3", "<i>x</i> − 9")) + ".", type: "number", ans: "1/6", sol: ["Multiply by √x + 3: (x − 9)/((x − 9)(√x + 3))", "1/(√x + 3) → 1/6"] },
+    { k: "txt", text: "What value of k makes f continuous at x = 2, if f(x) = kx + 1 for x < 2 and f(x) = x² for x ≥ 2?", type: "number", ans: "3/2", sol: ["The two pieces must meet at 2: 2k + 1 = 4", "k = 3/2"] },
+    { k: "txt", text: "Use the limit definition to find " + '<span class="m"><i>f</i>′(1)</span>' + " for " + fx("2x^2") + ".", type: "number", ans: "4", sol: ["2(1 + h)² − 2 = 4h + 2h²", "Divide by h: 4 + 2h → 4"] },
+    { k: "d", q: "ln(cos(x))", type: "expr", ans: "-sin(x)/cos(x)", pts: [0.2, 0.5, 0.8, 1, 1.2, 1.4], sol: ["−sin x / cos x = −tan x"] },
+    { k: "d", q: "(x^2 + 1)/(x^2 - 1)", type: "expr", ans: "-4x/(x^2 - 1)^2", sol: ["Quotient rule: (2x(x² − 1) − (x² + 1)2x)/(x² − 1)²", "−4x/(x² − 1)²"] },
+    { k: "d", q: "arctan(x^2)", type: "expr", ans: "2x/(1 + x^4)", sol: ["1/(1 + x⁴) · 2x"] },
+    { k: "d", q: "sin(x^2 + 3x)", type: "expr", ans: "(2x + 3)cos(x^2 + 3x)", sol: ["cos(x² + 3x) · (2x + 3)"] },
+    { k: "d", q: "x^2 sec(x)", type: "expr", ans: "2x sec(x) + x^2 sec(x)tan(x)", sol: ["Product rule: 2x sec x + x² sec x tan x"] },
+    { k: "d", q: "sqrt(1 + e^x)", type: "expr", ans: "e^x/(2sqrt(1 + e^x))", sol: ["(1/2)(1 + eˣ)^(−1/2) · eˣ"] },
+    { k: "txt", text: "Find the tangent line to " + '<span class="m"><i>y</i> = ln <i>x</i></span>' + " at x = 1. Type the right side: y = …", type: "expr", ans: "x - 1", sol: ["ln 1 = 0, slope 1/1 = 1", "y = 0 + 1(x − 1) = x − 1"] },
+    { k: "txt", text: "Find dy/dx for " + '<span class="m"><i>xy</i> + <i>y</i><sup>2</sup> = 6</span>' + " at (1, 2).", type: "number", ans: "-2/5", sol: ["y + xy′ + 2y y′ = 0", "y′ = −y/(x + 2y) = −2/(1 + 4) = −2/5"] },
+    { k: "txt", text: "A balloon gains 36π cm³/s. How fast is its radius growing when r = 3 cm?", type: "number", ans: "1", sol: ["dV/dt = 4πr² dr/dt", "36π = 4π(9) dr/dt", "dr/dt = 1 cm/s"] },
+    { k: "txt", text: "Find the absolute maximum value of " + fx("2x^3 - 3x^2 - 12x") + " on [−2, 3].", type: "number", ans: "7", sol: ["f′ = 6x² − 6x − 12 = 6(x − 2)(x + 1): critical points −1, 2", "f(−2) = −16 − 12 + 24 = −4, f(−1) = −2 − 3 + 12 = 7, f(2) = 16 − 12 − 24 = −20, f(3) = 54 − 27 − 36 = −9", "Max: 7"] },
+    { k: "txt", text: "Where does " + fx("x^3 - 9x^2") + " have its inflection point? Type the x-value.", type: "number", ans: "3", sol: ["f″ = 6x − 18 = 0 at x = 3, with a sign change"] },
+    { k: "txt", text: "What is the horizontal asymptote of " + fx("(4x - 1)/(2x + 3)") + "? Type the y-value.", type: "number", ans: "2", sol: ["Same degree: 4/2 = 2"] },
+    { k: "txt", text: "A rectangle has area 64. What is its smallest possible perimeter?", type: "number", ans: "32", sol: ["P = 2x + 128/x, P′ = 2 − 128/x² = 0 at x = 8", "8 by 8: P = 32"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", FR("<i>x</i>", "sin 2<i>x</i>")) + ".", type: "number", ans: "1/2", sol: ["0/0: L’Hôpital gives 1/(2cos 2x) → 1/2"] },
+    { k: "txt", text: "Estimate √9.2 with a linear approximation at a = 9.", type: "number", ans: "91/30", sol: ["f(9) = 3, f′(9) = 1/6", "3 + (1/6)(0.2) = 3.0333…"] }
+  ] }
+},
 
-/* ================= Chapter 2 (done; outlines, kept last so the next step is current work) ================= */
-outline("2.1", "L", "2026-10-06", "The idea of limits", ["Average and instantaneous velocity", "Tangent lines as limits of secant lines"], [["Paul: Tangent Lines and Rates of Change", P1 + "Tangents_Rates.aspx"], ["Khan: Limits and continuity", KA_LIM]]),
-outline("2.2", "L", "2026-10-08", "Definitions of limits", ["Limits from tables and graphs", "One-sided limits", "When a limit doesn’t exist"], [["Paul: The Limit", P1 + "TheLimit.aspx"], ["Paul: One-Sided Limits", P1 + "OneSidedLimits.aspx"], ["Khan: Limits and continuity", KA_LIM]]),
-outline("2.3", "L", "2026-10-11", "Techniques for computing limits", ["Limit laws and direct substitution", "Factoring and canceling 0/0", "Conjugates", "The squeeze theorem"], [["Paul: Computing Limits", P1 + "ComputingLimits.aspx"], ["Khan: Limits and continuity", KA_LIM]], true),
-outline("2.4", "L", "2026-10-15", "Infinite limits", ["Limits that grow without bound", "Vertical asymptotes"], [["Paul: Infinite Limits", P1 + "InfiniteLimits.aspx"], ["Khan: Limits and continuity", KA_LIM]]),
-outline("2.5", "L", "2026-10-17", "Limits at infinity", ["Horizontal asymptotes", "Rational functions: compare the degrees", "End behavior"], [["Paul: Limits at Infinity, Part I", P1 + "LimitsAtInfinityI.aspx"], ["Khan: Limits and continuity", KA_LIM]]),
-outline("2.6", "L", "2026-10-18", "Continuity", ["The three-part definition", "Types of discontinuity", "Making a piecewise function continuous", "The Intermediate Value Theorem"], [["Paul: Continuity", P1 + "Continuity.aspx"], ["Khan: Limits and continuity", KA_LIM]])
+/* ================= Chapter 2 (done; kept last so the next step is current work) ================= */
+{ id: "2.1", block: "L", date: "2026-10-06", title: "The idea of limits", covers: "Sec 2.1", test: "Problem set",
+  topics: ["Average and instantaneous velocity", "Tangent lines as limits of secant lines"],
+  links: [["Paul: Tangent Lines and Rates of Change", P1 + "Tangents_Rates.aspx"], ["Khan: Limits and continuity", KA_LIM]],
+  parts: [
+    { t: "Average velocity is a secant slope", h: rule('average velocity on [<i>a</i>, <i>b</i>] = <span class="m">' + FR("<i>s</i>(<i>b</i>) − <i>s</i>(<i>a</i>)", "<i>b</i> − <i>a</i>") + "</span>") +
+      steps(["s(t) = 16t² (feet fallen after t seconds)", "On [1, 3]: (144 − 16)/2 = 64 ft/s", "On [1, 1.1]: (19.36 − 16)/0.1 = 33.6 ft/s", "On [1, 1.01]: (16.3216 − 16)/0.01 = 32.16 ft/s"]) },
+    { t: "Shrink the interval: instantaneous velocity", h: "<p>As the interval around t = 1 shrinks, the averages settle toward 32. That number they approach is the <b>limit</b>, and it’s the instantaneous velocity at t = 1.</p>" +
+      rule("The same picture gives tangent lines: secant slopes between two points on a curve approach the tangent slope as the points slide together. That’s exactly where 3.1 picks up.") }
+  ],
+  probs: [
+    { k: "txt", text: "s(t) = 16t². Find the average velocity on [1, 3].", type: "number", ans: "64", hint: "(s(3) − s(1))/(3 − 1).", sol: ["(144 − 16)/2 = 64 ft/s"] },
+    { k: "txt", text: "s(t) = 16t². Find the average velocity on [1, 1.1].", type: "number", ans: "33.6", hint: "s(1.1) = 16(1.21).", sol: ["s(1.1) = 19.36", "(19.36 − 16)/0.1 = 33.6 ft/s"] },
+    { k: "txt", text: "Averages on [1, 1.1], [1, 1.01], [1, 1.001] come out 33.6, 32.16, 32.016. What is the instantaneous velocity at t = 1?", type: "number", ans: "32", hint: "What are they approaching?", sol: ["They settle toward 32 ft/s."] },
+    { k: "txt", text: "Find the slope of the secant line of " + fx("x^2") + " between x = 1 and x = 1.5.", type: "number", ans: "2.5", hint: "(f(1.5) − f(1))/0.5.", sol: ["(2.25 − 1)/0.5 = 2.5"] }
+  ]
+},
+{ id: "2.2", block: "L", date: "2026-10-08", title: "Definitions of limits", covers: "Sec 2.2", test: "Problem set",
+  topics: ["Limits from tables and graphs", "One-sided limits", "When a limit doesn’t exist"],
+  links: [["Paul: The Limit", P1 + "TheLimit.aspx"], ["Paul: One-Sided Limits", P1 + "OneSidedLimits.aspx"], ["Khan: Limits and continuity", KA_LIM]],
+  parts: [
+    { t: "What a limit means", h: "<p>" + LIM("<i>x</i>→<i>a</i>", "<i>f</i>(<i>x</i>)") + " = L means f(x) gets as close to L as you like when x is close enough to a, from both sides. What happens <b>at</b> a doesn’t matter.</p>" +
+      steps(["(x² − 4)/(x − 2) isn’t defined at 2", "x = 1.9, 1.99, 1.999 gives 3.9, 3.99, 3.999; x = 2.1, 2.01 gives 4.1, 4.01", "So the limit is 4, even though f(2) doesn’t exist"]) },
+    { t: "One-sided limits", h: tbl(["Notation", "Means"], [["x → a⁻", "from the left (x < a)"], ["x → a⁺", "from the right (x > a)"]]) +
+      rule("The two-sided limit exists only when both one-sided limits exist and are equal.") +
+      steps(["f(x) = x + 1 for x < 1, and 3 for x ≥ 1", "From the left: 1 + 1 = 2. From the right: 3.", "They differ, so the limit at 1 doesn’t exist"]) },
+    { t: "Other ways a limit fails", h: steps(["A jump, like above", "Blowing up to ∞ (2.4)", "Wiggling forever, like sin(1/x) near 0"]) +
+      "<p>|x|/x is −1 for x < 0 and 1 for x > 0, so its limit at 0 doesn’t exist.</p>" }
+  ],
+  probs: [
+    { k: "txt", text: "f(x) = x + 1 for x < 1 and f(x) = 3 for x ≥ 1. Find the limit as x → 1 from the left.", type: "number", ans: "2", hint: "Use the x < 1 piece.", sol: ["1 + 1 = 2"] },
+    { k: "txt", text: "Same f: find the limit as x → 1 from the right.", type: "number", ans: "3", hint: "Use the x ≥ 1 piece.", sol: ["3"] },
+    { k: "txt", text: "Same f: does the two-sided limit at 1 exist?", type: "choice", opts: ["Yes, it’s 2", "Yes, it’s 3", "No"], ans: 2, sol: ["The one-sided limits (2 and 3) differ."] },
+    { k: "txt", text: "Does " + LIM("<i>x</i>→0", "|<i>x</i>|/<i>x</i>") + " exist?", type: "choice", opts: ["Yes, it’s 1", "Yes, it’s 0", "No"], ans: 2, sol: ["−1 from the left, 1 from the right: no."] },
+    { k: "txt", text: "A table shows (x² − 4)/(x − 2) is 3.99 at x = 1.99 and 4.01 at x = 2.01. Find " + LIM("<i>x</i>→2", FR("<i>x</i><sup>2</sup> − 4", "<i>x</i> − 2")) + ".", type: "number", ans: "4", hint: "What do both sides approach?", sol: ["Both sides approach 4."] }
+  ]
+},
+{ id: "2.3", block: "L", date: "2026-10-11", title: "Techniques for computing limits", covers: "Sec 2.3", test: "Problem set", star: true,
+  topics: ["Limit laws and direct substitution", "Factoring and canceling 0/0", "Conjugates", "The squeeze theorem"],
+  links: [["Paul: Computing Limits", P1 + "ComputingLimits.aspx"], ["Khan: Limits and continuity", KA_LIM]],
+  parts: [
+    { t: "Plug in first", h: "<p>For polynomials, and for fractions whose bottom isn’t 0, the limit is just the value: " + LIM("<i>x</i>→3", "(<i>x</i><sup>2</sup> + 2<i>x</i>)") + " = 9 + 6 = 15.</p>" +
+      rule("A number over 0 (not 0/0) means the limit blows up or doesn’t exist: that’s 2.4. 0/0 means more algebra, below.") },
+    { t: "0/0: factor, cancel, plug in", h: steps([LIM("<i>x</i>→2", FR("<i>x</i><sup>2</sup> + <i>x</i> − 6", "<i>x</i> − 2")), "(x − 2)(x + 3)/(x − 2) = x + 3", "→ 5"]) +
+      steps(["Fractions inside: " + LIM("<i>x</i>→3", FR("1/<i>x</i> − 1/3", "<i>x</i> − 3")), "Combine: (3 − x)/(3x), divided by (x − 3), = −1/(3x)", "→ −1/9"]) },
+    { t: "0/0 with a root: the conjugate", h: steps([LIM("<i>x</i>→4", FR("√<i>x</i> − 2", "<i>x</i> − 4")), "Multiply top and bottom by √x + 2: (x − 4)/((x − 4)(√x + 2))", "= 1/(√x + 2) → 1/4"]) },
+    { t: "Squeeze theorem", h: "<p>If g ≤ f ≤ h and g and h have the same limit L, then f does too.</p>" +
+      steps(["x² sin(1/x) as x → 0: sin is between −1 and 1", "So −x² ≤ x² sin(1/x) ≤ x²", "Both sides → 0, so the limit is 0"]) }
+  ],
+  probs: [
+    { k: "txt", text: "Find " + LIM("<i>x</i>→3", "(<i>x</i><sup>2</sup> + 2<i>x</i>)") + ".", type: "number", ans: "15", hint: "Plug in.", sol: ["9 + 6 = 15"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→3", FR("<i>x</i><sup>2</sup> − 9", "<i>x</i> − 3")) + ".", type: "number", ans: "6", hint: "Factor the top.", sol: ["(x − 3)(x + 3)/(x − 3) = x + 3 → 6"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→2", FR("<i>x</i><sup>2</sup> + <i>x</i> − 6", "<i>x</i> − 2")) + ".", type: "number", ans: "5", hint: "x² + x − 6 = (x − 2)(x + 3).", sol: ["x + 3 → 5"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→4", FR("√<i>x</i> − 2", "<i>x</i> − 4")) + ".", type: "number", ans: "1/4", hint: "Multiply by √x + 2.", sol: ["1/(√x + 2) → 1/4"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→3", FR("1/<i>x</i> − 1/3", "<i>x</i> − 3")) + ".", type: "number", ans: "-1/9", hint: "Combine the top into one fraction.", sol: ["(3 − x)/(3x(x − 3)) = −1/(3x)", "→ −1/9"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→0", "<i>x</i><sup>2</sup> sin(1/<i>x</i>)") + ".", type: "number", ans: "0", hint: "Squeeze between −x² and x².", sol: ["−x² ≤ x² sin(1/x) ≤ x², both → 0"] }
+  ]
+},
+{ id: "2.4", block: "L", date: "2026-10-15", title: "Infinite limits", covers: "Sec 2.4", test: "Problem set",
+  topics: ["Limits that grow without bound", "Vertical asymptotes"],
+  links: [["Paul: Infinite Limits", P1 + "InfiniteLimits.aspx"], ["Khan: Limits and continuity", KA_LIM]],
+  parts: [
+    { t: "Number over zero", h: "<p>When the top heads to a nonzero number and the bottom to 0, the fraction blows up. The sign decides ∞ or −∞:</p>" +
+      steps(["1/(x − 2) as x → 2⁺: bottom is a tiny positive number, so → ∞", "As x → 2⁻: bottom is tiny and negative, so → −∞", "1/(x − 3)² as x → 3: the square is always positive, so → ∞ from both sides"]) },
+    { t: "Vertical asymptotes", h: rule("x = a is a vertical asymptote if f → ±∞ as x → a from either side.") +
+      steps(["(x + 1)/(x² − 1) = (x + 1)/((x − 1)(x + 1))", "At x = 1: 2/0, so an asymptote", "At x = −1: 0/0, it cancels to 1/(x − 1) → −1/2: a hole, not an asymptote"]) }
+  ],
+  probs: [
+    { k: "txt", text: "What is " + LIM("<i>x</i>→2<sup>+</sup>", FR("1", "<i>x</i> − 2")) + "?", type: "choice", opts: ["∞", "−∞", "0"], ans: 0, sol: ["x − 2 is small and positive, so 1/(x − 2) → ∞."] },
+    { k: "txt", text: "What is " + LIM("<i>x</i>→2<sup>−</sup>", FR("1", "<i>x</i> − 2")) + "?", type: "choice", opts: ["∞", "−∞", "0"], ans: 1, sol: ["x − 2 is small and negative, so → −∞."] },
+    { k: "txt", text: "What is " + LIM("<i>x</i>→3", FR("1", "(<i>x</i> − 3)<sup>2</sup>")) + "?", type: "choice", opts: ["∞", "−∞", "Doesn’t exist: the sides disagree"], ans: 0, sol: ["(x − 3)² is positive on both sides, so → ∞ from both."] },
+    { k: "txt", text: "Find the vertical asymptote of " + fx("(x + 1)/(x^2 - 1)") + ".", type: "number", ans: "1", hint: "Cancel first.", sol: ["Cancels to 1/(x − 1): asymptote x = 1 (a hole at −1)"] }
+  ]
+},
+{ id: "2.5", block: "L", date: "2026-10-17", title: "Limits at infinity", covers: "Sec 2.5", test: "Problem set",
+  topics: ["Horizontal asymptotes", "Rational functions: compare the degrees", "End behavior"],
+  links: [["Paul: Limits at Infinity, Part I", P1 + "LimitsAtInfinityI.aspx"], ["Khan: Limits and continuity", KA_LIM]],
+  parts: [
+    { t: "Divide by the highest power", h: steps([LIM("<i>x</i>→∞", FR("2<i>x</i><sup>2</sup> + 3", "5<i>x</i><sup>2</sup> − <i>x</i>")) + ": divide everything by x²", "(2 + 3/x²)/(5 − 1/x) → 2/5"]) +
+      tbl(["Degrees", "Limit as x → ±∞", "Horizontal asymptote"], [["top < bottom", "0", "y = 0"], ["top = bottom", "ratio of the leading numbers", "y = that ratio"], ["top > bottom", "±∞", "none"]]) },
+    { t: "Exponentials and roots", h: steps(["eˣ → 0 as x → −∞, and → ∞ as x → ∞", "e^(−x) → 0 as x → ∞", "√(x² + 1)/(2x) as x → ∞: √(x² + 1) ≈ x, so → 1/2"]) +
+      rule("With a √(x²) as x → −∞, √(x²) = |x| = −x. Watch the sign.") }
+  ],
+  probs: [
+    { k: "txt", text: "Find " + LIM("<i>x</i>→∞", FR("2<i>x</i><sup>2</sup> + 3", "5<i>x</i><sup>2</sup> − <i>x</i>")) + ".", type: "number", ans: "2/5", hint: "Same degree.", sol: ["2/5"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→∞", FR("<i>x</i> + 1", "<i>x</i><sup>2</sup> + 1")) + ".", type: "number", ans: "0", hint: "Bottom degree is bigger.", sol: ["Divide by x²: (1/x + 1/x²)/(1 + 1/x²) → 0"] },
+    { k: "txt", text: "What is the horizontal asymptote of " + fx("(4x - 1)/(2x + 3)") + "? Type the y-value.", type: "number", ans: "2", hint: "Ratio of the leading numbers.", sol: ["4/2 = 2"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→−∞", "<i>e</i><sup><i>x</i></sup>") + ".", type: "number", ans: "0", hint: "e to a huge negative power.", sol: ["eˣ = 1/e^(−x) → 0"] },
+    { k: "txt", text: "Find " + LIM("<i>x</i>→∞", FR("√(<i>x</i><sup>2</sup> + 1)", "2<i>x</i>")) + ".", type: "number", ans: "1/2", hint: "Divide top and bottom by x (inside the root, x²).", sol: ["√(1 + 1/x²)/2 → 1/2"] }
+  ]
+},
+{ id: "2.6", block: "L", date: "2026-10-18", title: "Continuity", covers: "Sec 2.6", test: "Problem set",
+  topics: ["The three-part definition", "Types of discontinuity", "Making a piecewise function continuous", "The Intermediate Value Theorem"],
+  links: [["Paul: Continuity", P1 + "Continuity.aspx"], ["Khan: Limits and continuity", KA_LIM]],
+  parts: [
+    { t: "Continuous at a", h: steps(["f(a) exists", "the limit as x → a exists", "they’re equal"]) +
+      tbl(["Discontinuity", "Looks like", "Example"], [["Removable", "a hole", "(x² − 1)/(x − 1) at 1"], ["Jump", "the graph jumps", "a piecewise function whose pieces don’t meet"], ["Infinite", "a vertical asymptote", "1/(x − 3) at 3"]]) },
+    { t: "Make the pieces meet", h: steps(["f(x) = kx + 1 for x < 2, x² for x ≥ 2", "Left piece at 2: 2k + 1. Right piece at 2: 4.", "Set equal: 2k + 1 = 4, k = 3/2"]) },
+    { t: "Intermediate Value Theorem", h: rule("If f is continuous on [a, b], it hits every value between f(a) and f(b).") +
+      steps(["Does x³ + x − 1 = 0 have a root in [0, 1]?", "f(0) = −1 < 0 and f(1) = 1 > 0, and polynomials are continuous", "So yes: f crosses 0 somewhere in between"]) }
+  ],
+  probs: [
+    { k: "txt", text: "f(x) = kx + 1 for x < 2 and x² for x ≥ 2. What k makes f continuous?", type: "number", ans: "3/2", hint: "The pieces must match at x = 2.", sol: ["2k + 1 = 4", "k = 3/2"] },
+    { k: "txt", text: "What kind of discontinuity does " + fx("(x^2 - 1)/(x - 1)") + " have at x = 1?", type: "choice", opts: ["Removable (a hole)", "Jump", "Infinite"], ans: 0, sol: ["It equals x + 1 except at 1, where it’s undefined: a hole."] },
+    { k: "txt", text: "Is " + fx("1/(x - 3)") + " continuous at x = 3?", type: "choice", opts: ["Yes", "No"], ans: 1, sol: ["f(3) doesn’t exist (and f blows up there)."] },
+    { k: "txt", text: "Does the Intermediate Value Theorem guarantee " + '<span class="m"><i>x</i><sup>3</sup> + <i>x</i> − 1 = 0</span>' + " has a solution in [0, 1]?", type: "choice", opts: ["Yes", "No"], ans: 0, sol: ["f(0) = −1 and f(1) = 1 have opposite signs, and f is continuous."] }
+  ]
+}
 ];
 
 var FLASH = {
@@ -1099,6 +1688,17 @@ var FLASH = {
     ["Derivative of a constant", "0"], ["Power rule: d/dx xⁿ", "n xⁿ⁻¹"], ["d/dx eˣ", "eˣ"], ["d/dx √x", "1/(2√x)"], ["d/dx 1/x", "−1/x²"],
     ["Product rule: (fg)′", "f′g + fg′"], ["Quotient rule: (f/g)′", "(f′g − fg′)/g²"], ["Limit definition of f′(x)", "lim h→0 of (f(x + h) − f(x))/h"],
     ["Tangent line at x = a", "y = f(a) + f′(a)(x − a)"], ["Horizontal tangent means", "f′(x) = 0"], ["Differentiable ⇒ ?", "continuous"], ["Three ways f′(a) can fail", "corner, cusp or vertical tangent (or a break)"]
+  ] },
+  rules2: { title: "More derivative rules", cards: [
+    ["d/dx sin x", "cos x"], ["d/dx cos x", "−sin x"], ["d/dx tan x", "sec²x"], ["d/dx sec x", "sec x tan x"], ["d/dx cot x", "−csc²x"], ["d/dx csc x", "−csc x cot x"],
+    ["Chain rule: (f(g(x)))′", "f′(g(x)) · g′(x)"], ["d/dx ln x", "1/x"], ["d/dx ln(g(x))", "g′(x)/g(x)"], ["d/dx bˣ", "bˣ ln b"], ["d/dx log_b x", "1/(x ln b)"],
+    ["d/dx arcsin x", "1/√(1 − x²)"], ["d/dx arccos x", "−1/√(1 − x²)"], ["d/dx arctan x", "1/(1 + x²)"], ["(f⁻¹)′(b), where f(a) = b", "1/f′(a)"]
+  ] },
+  shape: { title: "What derivatives tell us", cards: [
+    ["f′ > 0 on an interval", "f is increasing"], ["f′ < 0 on an interval", "f is decreasing"], ["Critical point", "f′ = 0 or f′ undefined (in the domain)"],
+    ["f′ changes + to −", "local max"], ["f′ changes − to +", "local min"], ["f″ > 0", "concave up (a cup)"], ["f″ < 0", "concave down (a cap)"],
+    ["Inflection point", "where f″ changes sign"], ["f′(c) = 0 and f″(c) > 0", "local min"], ["f′(c) = 0 and f″(c) < 0", "local max"],
+    ["Absolute extrema on [a, b]", "check the critical points and both endpoints"]
   ] }
 };
 
@@ -3730,10 +4330,10 @@ CONFIG.web = true;
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 // Web build only: notice when a newer version has been published while the app is open (Home Screen
-// apps stay open for days), and offer a Reload button. build.py swaps 42a19c560eca for the build's hash
+// apps stay open for days), and offer a Reload button. build.py swaps b9bd8d3e2b6f for the build's hash
 // and writes the same hash to version.json. Progress saves as you go, so reloading loses nothing.
 (function () {
-  var V = "42a19c560eca", shown = false, last = 0;
+  var V = "b9bd8d3e2b6f", shown = false, last = 0;
   if (window.parent !== window) return; // a problem's Scratch Pad frame: the app around it shows the button
   function check() {
     if (shown || Date.now() - last < 60000 || navigator.onLine === false) return;
